@@ -1,21 +1,19 @@
-work:
-  label: 01 — Work
-  statement: "I built my company's own internal products, then used them to work with US freight brokers and build more of their solutions. It's all confidential, so here's the shape of it."
-  cta: See my work
-projects:
-  label: 02 — Projects
-  statement: "Outside work I build the things I wish existed, and I keep the code open so you can read it."
-  cta: All projects
-logs:
-  label: 03 — Build logs
-  statement: Every project leaves a trail of decisions, so I write them down. You get to see how I think, not just what I shipped.
-  cta: All build logs
-about:
-  label: 04 — About
-  statement: I reach for boring, proven tools, and I'd rather leave a codebase my teammates can change without fear.
-  cta: About me
-contactLabel: 05 — Contact
+heroLine: I build software end to end, from the first customer call to the last deploy, and I write down the decisions on the way.
+intro: >-
+  I'm Nadeem. For {years} years I've sat with US freight brokers, worked out what
+  they really needed, and built it: rule builders, APIs and browser extensions,
+  in TypeScript, React, Node.js and Python. Outside work I build open-source
+  tools, and I show how I got there.
+glanceTitle: Conditions at a glance
+ledgerTitle: The ledger
+ledgerLead: The latest things I've built or written down. Open any entry for the decisions behind it.
+workTitle: Where I've worked
+workLead: "One company, three roles. The products are confidential, so here's what I did, what it changed, and the tooling I could open-source."
+rulesTitle: Rules I keep
+rulesLead: Three habits that hold whatever the stack is.
+offClockTitle: Off the clock
+offClockLead: What I do with the hours that are mine.
 contactHeadline: Let's build something worth writing about.
-contactLead: "Hiring for a senior role, or have a product that needs an owner? Book a call or write to me, and I'll get back to you as soon as I can."
+contactLead: "Hiring a full-stack engineer who's comfortable on the customer call too? Book a call or write to me, and I'll get back to you as soon as I can."
 closingHeadline: Need someone who owns a feature from the first call to the last deploy?
-closingLead: I'm open to senior software, full-stack and forward deployed roles, in India or abroad. A 15-minute call is the quickest way to see if we fit.
+closingLead: I'm open to full-stack, software and forward deployed roles, in India or abroad. A 15-minute call is the quickest way to see if we fit.

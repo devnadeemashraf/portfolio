@@ -1,25 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Literata, JetBrains_Mono } from 'next/font/google';
 import '../../styles/tokens.css';
 import '../../styles/base.css';
+import '../../styles/sky.css';
 import '../../styles/components.css';
-import '../../styles/story.css';
 import '../../styles/prose.css';
 import '../../styles/transitions.css';
-import '../../styles/rumi.css';
-import { getProfile, getRecruiter, getSocials, getUi } from '@/lib/content';
+import { getProfile, getUi } from '@/lib/content';
+import { SITE, getGlance } from '@/lib/site';
+import { SKY_BOOT_SCRIPT } from '@/lib/sky';
 import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { SheetsProvider } from '@/components/Sheets';
+import { SkyProvider } from '@/components/sky/SkyProvider';
 import { Analytics } from '@/components/analytics/Analytics';
-import { ScrollFallback } from '@/components/ScrollFallback';
-import { Rumi } from '@/components/easter/Rumi';
-import { RumiPurr } from '@/components/easter/RumiPurr';
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--f-display', display: 'swap', axes: ['opsz', 'wdth'] });
+const read = Literata({ subsets: ['latin'], variable: '--f-read', display: 'swap', axes: ['opsz'], style: ['normal', 'italic'] });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--f-mono', display: 'swap' });
 
-const SITE = 'https://nadeemashraf.cyou';
+/** Rebuild daily so the experience total stays current without a deploy. */
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await getProfile();
@@ -27,65 +26,47 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE),
     title: { default: `${p.name} · ${p.role}`, template: `%s · ${p.name}` },
     description: p.lead.replace(/\s+/g, ' '),
-    alternates: { canonical: '/' },
-    openGraph: { type: 'website', siteName: p.name, locale: 'en_US' },
+    alternates: { canonical: '/', types: { 'application/rss+xml': '/logs/rss.xml' } },
+    openGraph: { type: 'website', siteName: p.name, locale: 'en_GB' },
     twitter: { card: 'summary_large_image' },
+    authors: [{ name: p.name, url: SITE }],
+    creator: p.name,
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0a',
-  colorScheme: 'dark light',
+  themeColor: '#15121e',
+  colorScheme: 'dark',
 };
 
-const themeScript = `try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
-
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [p, r, socials, ui] = await Promise.all([getProfile(), getRecruiter(), getSocials(), getUi()]);
+  const [p, ui, glance] = await Promise.all([getProfile(), getUi(), getGlance()]);
+
+  const nav = [
+    { href: '/work', label: ui.nav.work },
+    { href: '/projects', label: ui.nav.projects },
+    { href: '/logs', label: ui.nav.logs },
+    { href: '/about', label: ui.nav.about },
+  ];
 
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${display.variable} ${read.variable} ${mono.variable}`} data-phase="dusk" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="alternate" type="application/rss+xml" title={`${p.name} build logs`} href="/logs/rss.xml" />
+        <script dangerouslySetInnerHTML={{ __html: SKY_BOOT_SCRIPT }} />
       </head>
-      <body id="top">
+      <body>
         <a href="#main" className="skip-link">Skip to content</a>
-        <SheetsProvider
-          data={{
-            name: p.name,
-            available: p.available,
-            availableLabel: p.availableLabel,
-            email: p.email,
-            resumeSde: p.resumeSde,
-            resumeFde: p.resumeFde,
-            relocation: [...p.relocation],
-            booking: p.bookingLinks.map((b) => ({ ...b, minutes: b.minutes ?? 0 })),
-            recruiter: {
-              ...r,
-              lookingFor: [...r.lookingFor],
-              coreStack: [...r.coreStack],
-              qualities: r.qualities.map((q) => ({ ...q })),
-            },
-            ui,
-            socials: [...socials],
-          }}
-        >
+        <SkyProvider>
           <Header
             name={p.name}
-            monogram={p.monogram}
-            available={p.available}
-            availableLabel={p.availableLabel}
-            resumeSde={p.resumeSde}
-            resumeFde={p.resumeFde}
-            ui={ui}
+            nav={nav}
+            glance={glance}
+            glanceLabel={ui.nav.glance}
+            menuLabel={ui.nav.openMenu}
+            book={{ url: p.booking?.url ?? '#', label: ui.actions.book, title: p.booking?.title }}
           />
           <main id="main">{children}</main>
-          <Footer name={p.name} tagline={ui.footerTagline} />
-        </SheetsProvider>
-        <Rumi />
-        <RumiPurr />
-        <ScrollFallback />
+        </SkyProvider>
         <Analytics />
       </body>
     </html>

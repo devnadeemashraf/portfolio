@@ -8,9 +8,11 @@ Read this whenever Nadeem asks you to write or edit content for this site: a **p
 2. **Numbers need a source.** Every metric carries what it measures and how (e.g. "in a local load test"). Never round up. Never present a test result as production traffic.
 3. **Privacy.** Do not name customers or clients. Do not describe a company's internal systems beyond what Nadeem has said is public. Anything he has marked private stays out of every file, including docs and commit messages. When unsure, ask.
 4. **Honest scope.** State project status plainly (pre-launch, in progress, shipped, experiment). Do not oversell prototypes.
-5. **Technical and impersonal.** Never mention family, relationships, follower counts of someone else's account, or any personal life detail in site content, docs or commit messages. Write for a technical reviewer: the problem, the decisions, the evidence. This applies to every project, always.
-6. **Employer and stealth work stays out.** Do not write about a current employer's projects or internal systems, or about any project Nadeem hasn't said is public. If he mentions a project as private or in stealth, it appears in no file in the repo, including docs, handoff notes and commit messages. Side projects and open-source tooling are fine; label each honestly as "built at work" or "side project".
-7. **Grayscale site.** Never add colour, emoji or decorative symbols to content. (Rumi the cat is the only coloured thing, and he lives in code, not content.)
+5. **Technical and impersonal.** Never mention family, relationships, follower counts of someone else's account, or any personal life detail in site content, docs or commit messages. The one exception: the interests Nadeem listed for the "Off the clock" section (`content/about.yaml`), which he chose to show. Write for a technical reviewer: the problem, the decisions, the evidence. This applies to every project, always.
+6. **Employer and stealth work stays out.** A current employer's work may appear only as the results on the public résumé, with no product, platform or customer names ("a rule builder", "a design system"). Nothing else about internal systems, and nothing about any project Nadeem hasn't said is public. If he mentions a project as private or in stealth, it appears in no file in the repo, including docs, handoff notes and commit messages. Side projects and open-source tooling are fine; label each honestly as "built at work" or "side project".
+7. **No decoration in content.** Never add emoji, colour or decorative symbols to content. Colour comes from the sky in code, never from the copy.
+
+8. **Process: spec, tests, code.** Show the work as spec-driven and test-first, with engineering skills and AI as a tool he directs. Never describe it as vibe-coded or blindly generated. Nadeem has confirmed every project follows this loop, and that he mostly uses [Matt Pocock's skills](https://github.com/mattpocock/skills): question the plan, spec, tickets, failing test, review, handoff. Add the evidence the repo has (spec, decision records, gates), and don't invent stories around it.
 
 ## 1. Voice (and what to leave out) (the whole site must sound like one person)
 
@@ -29,7 +31,7 @@ Sample lines in the right voice:
 
 > "Payment providers don't promise to tell you something once. They promise to tell you at least once, and they retry when they think you didn't hear."
 >
-> "I built it in about an hour of monitored vibe-coding, to solve my own lazy need."
+> "Overselling is a race. Two buyers read '1 in stock' in the same millisecond, and both are right until the second write lands."
 
 ## 2. Where files go (Keystatic schema is in `keystatic.config.ts`)
 
@@ -59,7 +61,9 @@ Body structure (each `##` becomes a numbered chapter and a TOC entry):
 
 ## 4. Build log (blog post)
 
-Frontmatter: `title, date, summary (one sentence, used for SEO and the card), tags[] (1 to 3, reuse existing tags), cover optional`.
+**Follow `docs/blog/PLAYBOOK.md`.** It is the full pipeline (orient, mine commits, chunk, measure, draft, audit, verify, deliver) and the post skeleton. The rules below are the short version.
+
+Frontmatter: `title (a claim, not a topic), status (draft | review | published; AI never sets published), date, updated (optional), summary (one sentence, used for SEO and the card), tldr[] (2 to 4 lines shown above the story), stack[], tags[] (1 to 3, reuse existing tags), series (optional), repoUrl (optional), cover optional`. Only `published` posts reach the live site.
 
 - 600 to 1,500 words. Open with the problem or the habit, not with background.
 - Chapters (`##`) of 80 to 250 words. A `<Decision>`, `<Code>` or `<Figure>` roughly every two chapters.
@@ -76,8 +80,25 @@ Frontmatter: `title, tagline, kind, origin (work | side), status, stack[], repoU
 ```mdx
 <Decision
   chose="What he picked."
+  considered="The alternatives, and why each lost (optional, but expected in build logs)."
   because="The constraint or evidence."
   tradeoff="What he gave up."
+/>
+
+<Callout kind="gotcha">
+
+The bug that bit him. `kind` is gotcha, lesson or note. Leave a blank line inside the tags.
+
+</Callout>
+
+<BuildTimeline
+  caption="…"
+  items={[{ when: "Day 1", what: "Scaffold and schema." }]}
+/>
+
+<Compare
+  caption="How it was measured."
+  rows={[{ metric: "p95 latency", before: "210 ms", after: "38 ms" }]}
 />
 
 <Metrics items={[{ value: "0 oversells", label: "across 25 rounds of 50 parallel buyers" }]} />
@@ -103,7 +124,7 @@ Plain Markdown otherwise: `##` headings only (no `#`, no `###` unless essential)
 - [ ] "What I'd change" present and honest.
 - [ ] Nothing private or customer-identifying.
 - [ ] A final list of every `[placeholder]` and every assumption you made.
-- [ ] `pnpm typecheck` and `pnpm build` pass if you changed anything under `content/`.
+- [ ] `pnpm check:logs` (build logs), `pnpm typecheck` and `pnpm build` pass if you changed anything under `content/`.
 
 ## 8. Prompt to paste
 

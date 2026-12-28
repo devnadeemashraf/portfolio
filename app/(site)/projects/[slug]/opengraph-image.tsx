@@ -17,7 +17,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     bright: proj?.title ?? 'Case study',
     dim: proj?.oneLiner ?? '',
     name: p.name,
-    monogram: p.monogram,
     right: 'nadeemashraf.cyou/projects',
     fontSize: 72,
   });

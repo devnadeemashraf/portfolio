@@ -55,11 +55,39 @@ export const Code = (p: P) => <Svg {...p}><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 
 export const Globe = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18" /></Svg>;
 export const Clock = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>;
 
-export function socialIcon(label: string) {
-  const l = label.toLowerCase();
-  if (l.includes('github')) return Github;
-  if (l.includes('linkedin')) return Linkedin;
-  if (l.includes('leetcode') || l.includes('code')) return Code;
-  if (l.includes('mail')) return Mail;
-  return Globe;
+export const XLogo = (p: P) => <Svg {...p}><path d="m4 4 11.7 16H20L8.3 4Z" /><path d="m4 20 6.8-6.8m2.4-2.4L20 4" /></Svg>;
+export const LeetCode = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 13h7.5M9.4 7.3l5-5" />
+    <path d="m16.6 16.6-2.4 2.5a3.2 3.2 0 0 1-4.5 0l-3.8-3.8a3.2 3.2 0 0 1 0-4.6l3.8-3.8a3.2 3.2 0 0 1 4.5 0l2.3 2.3" />
+  </Svg>
+);
+export const Bluesky = (p: P) => (
+  <Svg {...p}>
+    <path d="M6.3 5.1C4.7 4 2 3 2 6c0 .6.4 5 .6 5.6.7 2.5 3.1 2.8 5.4 2.4-4 .7-4.9 3.2-2.7 5.4 1 1 1.9 1.6 2.7 1.6 2 0 3.1-2.8 3.5-3.5.3-.7.5-1.2.5-1.5 0 .3.2.8.5 1.5.4.7 1.5 3.5 3.5 3.5.8 0 1.6-.6 2.7-1.6 2.2-2.2 1.4-4.7-2.7-5.4 2.3.4 4.7.1 5.4-2.4.2-.7.6-5 .6-5.6 0-3-2.7-2-4.3-.9-2.3 1.7-4.8 5-5.7 6.9-.9-1.8-3.4-5.2-5.7-6.9Z" />
+  </Svg>
+);
+export const Medium = (p: P) => (
+  <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h1l3 3 3-3h1M8 15h2M14 15h2M9 9v6M15 9v6" /></Svg>
+);
+export const Instagram = (p: P) => (
+  <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.2" /><path d="M16.5 7.5v.01" /></Svg>
+);
+export const Youtube = (p: P) => (
+  <Svg {...p}><rect x="2.5" y="5" width="19" height="14" rx="4" /><path d="m10 9 5 3-5 3Z" /></Svg>
+);
+
+export function socialIcon(network: string) {
+  switch (network) {
+    case 'github': return Github;
+    case 'linkedin': return Linkedin;
+    case 'x': return XLogo;
+    case 'leetcode': return LeetCode;
+    case 'bluesky': return Bluesky;
+    case 'medium': return Medium;
+    case 'instagram': return Instagram;
+    case 'youtube': return Youtube;
+    case 'email': return Mail;
+    default: return Globe;
+  }
 }

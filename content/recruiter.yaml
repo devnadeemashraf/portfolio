@@ -1,28 +1,26 @@
-title: The 30-second version
+title: Conditions at a glance
 lookingFor:
-  - Senior Software Engineer
-  - Senior Full-Stack Engineer
-  - Senior Forward Deployed Engineer
-  - Client Solutions Engineer
-experience: 5 years 2 months, all in freight-tech SaaS with US customers
+  - Full-Stack Engineer
+  - Software Engineer
+  - Forward Deployed Engineer
+experience: '{experience}, all in freight-tech SaaS with US customers'
 coreStack:
   - TypeScript
   - React / Next.js
   - Node.js
   - Python / FastAPI
-  - Go
   - PostgreSQL
   - Redis
   - GCP
-noticePeriod: 30 days from resignation (not serving notice today)
-workPreference: "Full-time. Remote, or on-site and hybrid in the morning shift only. I work US hours today, so overlap with US teams is already comfortable."
-relocationNote: Open to relocate to the UAE, Saudi Arabia, Singapore, Malaysia, the US, the UK and Canada
-visaNote: Visa Sponsorship Required. I'm an Indian citizen and already hold a passport.
+  - LLM APIs
+noticePeriod: 30 days, negotiable
+workPreference: "Full-time. Remote with hours that overlap US Eastern, or on-site and hybrid in the morning shift."
+relocationNote: Open to the UAE, Saudi Arabia, Singapore and Malaysia
+visaNote: Sponsorship required outside India. I'm an Indian citizen and already hold a passport.
 qualities:
   - title: I close the gap between the ask and the build
     text: I'm the one on the customer call and the one writing the code, so nothing gets lost in a handoff. The spec is agreed before I build, and what ships is what they asked for.
   - title: I make things that fail safely
     text: I design for retries, races and bad input first, then prove it with tests built to break the thing. A payment webhook replayed 50 times in parallel still makes exactly one order.
   - title: I leave work the next person can pick up
-    text: Specs, decision records, handoff notes and small pull requests, so a teammate never starts cold. My latest side project has 23 written design decisions behind it.
-highlights: []
+    text: Specs, decision records, handoff notes and small pull requests, so a teammate never starts cold. Slayply alone keeps ten decision records that say why it's built the way it is.

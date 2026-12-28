@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
-import { ArrowLeft, ArrowUpRight } from '@/components/Icons';
-import { ClosingCta } from '@/components/ClosingCta';
+import { ArrowUpRight } from '@/components/Icons';
+import { PageSky } from '@/components/PageSky';
+import { Toc } from '@/components/Toc';
+import { SunArc } from '@/components/SunArc';
+import { Close } from '@/components/Close';
 import { mdxComponents } from '@/components/mdx/Blocks';
-import { getHome, getProfile, getTool, getTools, getUi } from '@/lib/content';
+import { getTool, getTools, getUi, headingsOf } from '@/lib/content';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,43 +29,52 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ToolPage({ params }: Props) {
   const { slug } = await params;
-  const [tool, home, profile, ui] = await Promise.all([getTool(slug), getHome(), getProfile(), getUi()]);
+  const [tool, ui] = await Promise.all([getTool(slug), getUi()]);
   if (!tool) notFound();
+  const headings = headingsOf(tool.source);
+  const fromWork = tool.origin === 'work';
 
   return (
     <article>
-      <div className="container page-head">
-        <Link href={tool.origin === 'work' ? '/work' : '/projects'} className="link back"><ArrowLeft size={15} /> {tool.origin === 'work' ? 'Work' : 'Projects'}</Link>
-        <p className="label">{tool.kind}</p>
-        <h1 className="display page-title tool-title">{tool.title}</h1>
-        <p className="lead page-lead">{tool.tagline}</p>
-
-        <dl className="meta-row">
-          <div><dt className="label">Status</dt><dd>{tool.status}</dd></div>
-          <div><dt className="label">Stack</dt><dd>{tool.stack.join(' · ')}</dd></div>
-          <div>
-            <dt className="label">Links</dt>
-            <dd className="links">
-              {tool.repoUrl && <a className="link" href={tool.repoUrl} target="_blank" rel="noopener noreferrer">{ui.codeLabel} <ArrowUpRight size={14} /></a>}
-              {tool.siteUrl && <a className="link" href={tool.siteUrl} target="_blank" rel="noopener noreferrer">Package <ArrowUpRight size={14} /></a>}
-            </dd>
+      <PageSky
+        title={tool.title}
+        lead={tool.tagline}
+        back={{ href: fromWork ? '/work' : '/projects', label: fromWork ? ui.pages.workTitle : ui.pages.projectsTitle }}
+        stack={{ label: ui.reading.builtWith, items: tool.stack }}
+        meta={<><span>{tool.kind}</span><span>{fromWork ? 'Built at work, open-sourced' : 'Side project'}</span></>}
+      />
+      <div className="ground">
+        <div className="wrap">
+          <dl className="facts">
+            <div><dt>Status</dt><dd>{tool.status}</dd></div>
+            {(tool.repoUrl || tool.siteUrl) && (
+              <div>
+                <dt>Links</dt>
+                <dd className="facts-links">
+                  {tool.siteUrl && (
+                    <a className="link-u" href={tool.siteUrl} target="_blank" rel="noopener noreferrer">{ui.actions.live} <ArrowUpRight size={14} /></a>
+                  )}
+                  {tool.repoUrl && (
+                    <a className="link-u" href={tool.repoUrl} target="_blank" rel="noopener noreferrer">{ui.actions.code} <ArrowUpRight size={14} /></a>
+                  )}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        <div className="wrap doc">
+          {headings.length > 1 && (
+            <aside className="doc-side">
+              <div><Toc headings={headings} label={ui.reading.onThisPage} /></div>
+            </aside>
+          )}
+          <div className="prose">
+            <MDXRemote source={tool.source} components={mdxComponents} options={{ blockJS: false }} />
           </div>
-        </dl>
-      </div>
-
-      <div className="container doc doc-single">
-        <div className="prose">
-          <MDXRemote source={tool.source} components={mdxComponents} options={{ blockJS: false }} />
         </div>
       </div>
-
-      <ClosingCta
-        headline={home.closingHeadline}
-        lead={home.closingLead}
-        bookUrl={profile.booking?.url ?? '#'}
-        bookLabel={ui.bookCta}
-        bookTitle={profile.booking?.title ?? undefined}
-      />
+      <SunArc />
+      <Close />
     </article>
   );
 }

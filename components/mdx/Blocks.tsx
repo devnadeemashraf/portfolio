@@ -3,15 +3,101 @@ import Image from 'next/image';
 import { CopyCode } from './CopyCode';
 import { slugify } from '@/lib/content';
 
-export function Decision({ chose, because, tradeoff }: { chose: string; because: string; tradeoff: string }) {
+export function Decision({
+  chose,
+  because,
+  tradeoff,
+  considered,
+}: {
+  chose: string;
+  because: string;
+  tradeoff: string;
+  /** The alternatives I weighed and why each lost. Optional. */
+  considered?: string;
+}) {
   return (
     <aside className="decision" aria-label="Decision">
       <span className="decision-tag">Decision</span>
       <dl>
         <div><dt className="label">Chose</dt><dd className="chose">{chose}</dd></div>
+        {considered && <div><dt className="label">Over</dt><dd>{considered}</dd></div>}
         <div><dt className="label">Because</dt><dd>{because}</dd></div>
         <div><dt className="label">Trade-off</dt><dd>{tradeoff}</dd></div>
       </dl>
+    </aside>
+  );
+}
+
+const calloutLabels = { gotcha: 'Gotcha', lesson: 'Lesson', note: 'Note' } as const;
+
+/** A short aside: the bug that bit me, the rule I took away, or context. */
+export function Callout({ kind = 'note', children }: { kind?: keyof typeof calloutLabels; children?: ReactNode }) {
+  const label = calloutLabels[kind] ?? calloutLabels.note;
+  return (
+    <aside className="callout" data-kind={kind} aria-label={label}>
+      <span className="callout-tag">{label}</span>
+      <div className="callout-body">{children}</div>
+    </aside>
+  );
+}
+
+/** The build as dated dev-log entries, oldest first. */
+export function BuildTimeline({ items, caption }: { items: { when: string; what: string }[]; caption?: string }) {
+  return (
+    <figure className="buildtl">
+      <ol>
+        {items.map((it) => (
+          <li key={it.when + it.what}>
+            <span className="buildtl-when">{it.when}</span>
+            <span className="buildtl-what">{it.what}</span>
+          </li>
+        ))}
+      </ol>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Before and after, one row per measurement. The caption says how it was measured. */
+export function Compare({
+  rows,
+  caption,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+}: {
+  rows: { metric: string; before: string; after: string }[];
+  caption?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}) {
+  return (
+    <figure className="compare">
+      <table>
+        <thead>
+          <tr><th scope="col"><span className="sr-only">Measure</span></th><th scope="col">{beforeLabel}</th><th scope="col">{afterLabel}</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.metric}>
+              <th scope="row">{r.metric}</th>
+              <td>{r.before}</td>
+              <td className="after">{r.after}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** The three-line version at the top of a build log, from the `tldr` field. */
+export function Tldr({ items, label }: { items: readonly string[]; label: string }) {
+  if (!items.length) return null;
+  return (
+    <aside className="tldr" aria-label={label}>
+      <span className="tldr-tag">{label}</span>
+      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
     </aside>
   );
 }
@@ -60,11 +146,10 @@ export function Flow({ nodes, caption }: { nodes: { title: string; note?: string
   return (
     <figure className="flowfig">
       <ol>
-        {nodes.map((n, i) => (
+        {nodes.map((n) => (
           <li key={n.title} data-hl={n.highlight ? 'true' : undefined}>
             <strong>{n.title}</strong>
             {n.note && <span className="mono">{n.note}</span>}
-            {i < nodes.length - 1 && <span className="flow-arrow" aria-hidden="true">→</span>}
           </li>
         ))}
       </ol>
@@ -86,4 +171,7 @@ export const mdxComponents = {
   Figure,
   Metrics,
   Flow,
+  Callout,
+  BuildTimeline,
+  Compare,
 };

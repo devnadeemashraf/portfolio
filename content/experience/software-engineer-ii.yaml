@@ -1,0 +1,19 @@
+role: Software Engineer II
+company: AVRL · freight-tech automation, US
+start: Sep 2024
+end: Now
+impact: >-
+  I work out what broker customers need, edge case by edge case, then design and
+  build it. On my own I built a visual rule builder that 30+ customers rely on,
+  and cut its render from 9 s to 350 ms. I also mentored four engineers.
+
+  The rule builder (React, Redux Toolkit, Node.js, PostgreSQL, Redis) replaced
+  rule scripts that were written by hand. In a script, a syntax error cost a
+  customer revenue. In the builder, that error can't be made.
+
+  The 9 s was with 1,000+ conditions on screen. I got it down by drawing only
+  the rows in view, and by handling events in one place instead of on every row.
+  Then I load-tested it locally for 20 to 30 customers, each running 50 to 75
+  automations every five minutes. A design system I built replaced 25+
+  duplicated components.
+order: 1

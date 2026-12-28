@@ -1,21 +1,24 @@
-/* Cross-document View Transitions (Chromium). Other browsers just navigate. */
-@view-transition { navigation: auto; }
+/* Route transitions (React ViewTransition). The sky morphs between its hero and page sizes;
+   everything else cross-fades with a small lift. */
 
-::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 250ms; }
-
-::view-transition-group(*) {
-  animation-duration: 400ms;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+::view-transition-group(.sky-morph) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(.sky-morph),
+::view-transition-new(.sky-morph) {
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
 }
 
-/* Theme switch: the new theme grows from the toggle; JS animates clip-path on the new snapshot. */
-.theme-vt::view-transition-old(root),
-.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.theme-vt::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { animation: 220ms ease-in both fade-out; }
+::view-transition-new(root) { animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both lift-in; }
+
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes lift-in { from { opacity: 0; translate: 0 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }

@@ -1,5 +1,5 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
-import { block } from '@keystatic/core/content-components';
+import { block, wrapper } from '@keystatic/core/content-components';
 
 // Local files in development. Set NEXT_PUBLIC_KEYSTATIC_STORAGE=github in Vercel to edit via GitHub.
 const useGithub = process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github';
@@ -10,6 +10,11 @@ const components = {
     label: 'Decision',
     schema: {
       chose: fields.text({ label: 'Chose', multiline: true }),
+      considered: fields.text({
+        label: 'Over (optional)',
+        description: 'The alternatives you weighed and why each lost, e.g. "Redis locks (extra moving part), a queue (more latency)".',
+        multiline: true,
+      }),
       because: fields.text({ label: 'Because', multiline: true }),
       tradeoff: fields.text({ label: 'Trade-off', multiline: true }),
     },
@@ -45,6 +50,52 @@ const components = {
       ),
     },
   }),
+  Callout: wrapper({
+    label: 'Callout (gotcha, lesson, note)',
+    description: 'A short aside: the bug that bit you, the rule you took away, or context.',
+    schema: {
+      kind: fields.select({
+        label: 'Kind',
+        options: [
+          { label: 'Gotcha (what bit me)', value: 'gotcha' },
+          { label: 'Lesson (the rule I took away)', value: 'lesson' },
+          { label: 'Note', value: 'note' },
+        ],
+        defaultValue: 'gotcha',
+      }),
+    },
+  }),
+  BuildTimeline: block({
+    label: 'Build timeline (dev-log entries)',
+    description: 'The build as dated entries, oldest first. Usually from the commit history.',
+    schema: {
+      caption: fields.text({ label: 'Caption (optional)' }),
+      items: fields.array(
+        fields.object({
+          when: fields.text({ label: 'When (e.g. Day 3, Week 2, 12 Nov)' }),
+          what: fields.text({ label: 'What happened', multiline: true }),
+        }),
+        { label: 'Entries', itemLabel: (p) => `${p.fields.when.value} · ${p.fields.what.value}` },
+      ),
+    },
+  }),
+  Compare: block({
+    label: 'Before / after',
+    description: 'One row per measurement. Say how you measured it in the caption.',
+    schema: {
+      beforeLabel: fields.text({ label: 'Before column', defaultValue: 'Before' }),
+      afterLabel: fields.text({ label: 'After column', defaultValue: 'After' }),
+      rows: fields.array(
+        fields.object({
+          metric: fields.text({ label: 'Measure (e.g. p95 latency)' }),
+          before: fields.text({ label: 'Before' }),
+          after: fields.text({ label: 'After' }),
+        }),
+        { label: 'Rows', itemLabel: (p) => `${p.fields.metric.value}: ${p.fields.before.value} → ${p.fields.after.value}` },
+      ),
+      caption: fields.text({ label: 'How it was measured', multiline: true }),
+    },
+  }),
   Flow: block({
     label: 'Flow diagram',
     schema: {
@@ -70,47 +121,42 @@ export default config({
 
   singletons: {
     profile: singleton({
-      label: 'Profile',
+      label: 'Profile, résumés and booking',
       path: 'content/profile',
       schema: {
         name: fields.text({ label: 'Name' }),
-        monogram: fields.text({ label: 'Monogram (2 letters)' }),
-        role: fields.text({ label: 'Role (static: SEO, OG, JSON-LD)' }),
-        roles: fields.array(
-          fields.object({
-            word: fields.text({ label: 'Headline word (e.g. Full-stack)' }),
-            title: fields.text({ label: 'Title line (e.g. Senior Full-Stack Engineer)' }),
-            headline: fields.text({ label: 'Headline (bright part) for this role', multiline: true }),
-            dim: fields.text({ label: 'Headline (dim tail) for this role', multiline: true }),
-          }),
-          { label: 'Rotating roles (hero flip)', itemLabel: (p) => p.fields.word.value },
-        ),
-        city: fields.text({ label: 'City' }),
-        heroHeadline: fields.text({ label: 'Hero headline (bright part)', multiline: true }),
-        heroHeadlineDim: fields.text({ label: 'Hero headline (dim tail)', multiline: true }),
-        lead: fields.text({ label: 'Lead paragraph', multiline: true }),
+        role: fields.text({ label: 'Role', description: 'Used in search results, share images and structured data.' }),
+        lead: fields.text({ label: 'About paragraph', description: 'Shown at the top of the About page and used as the site description. Write {experience} for the live total (e.g. 5 years 2 months) or {years} for whole years in words (e.g. five).', multiline: true }),
         available: fields.checkbox({
           label: 'Open to roles',
-          description: 'Off hides the availability pill, recruiter card, pulse and relocation chip everywhere.',
+          description: 'Shows the availability line in the recruiter summary and on build logs.',
           defaultValue: true,
         }),
-        availableLabel: fields.text({ label: 'Availability label' }),
-        openTo: fields.array(
-          fields.object({
-            label: fields.text({ label: 'Chip' }),
-            info: fields.text({ label: 'Tooltip', multiline: true }),
-          }),
-          { label: 'Open to (chips with tooltips)', itemLabel: (p) => p.fields.label.value },
-        ),
-        relocation: fields.array(fields.text({ label: 'Country' }), {
-          label: 'Open to relocate to (abroad)',
-          itemLabel: (p) => p.value,
-        }),
-        startDate: fields.text({ label: 'Start date' }),
+        availableLabel: fields.text({ label: 'Availability line' }),
         email: fields.text({ label: 'Public email' }),
-        siteUrl: fields.text({ label: 'Site URL', defaultValue: 'https://nadeemashraf.cyou' }),
-        resumeSde: fields.text({ label: 'Résumé (software) path', defaultValue: '/resume/Nadeem_Ashraf_SDE_Master.pdf' }),
-        resumeFde: fields.text({ label: 'Résumé (forward deployed) path', defaultValue: '/resume/Nadeem_Ashraf_FDE_Master.pdf' }),
+        city: fields.text({ label: 'City (shown in the almanac)' }),
+        skyLat: fields.text({ label: 'City latitude (for the sky)', defaultValue: '26.8467' }),
+        skyLng: fields.text({ label: 'City longitude (for the sky)', defaultValue: '80.9462' }),
+        timeZone: fields.text({ label: 'City time zone (IANA, e.g. Asia/Kolkata)', defaultValue: 'Asia/Kolkata' }),
+        careerStart: fields.date({
+          label: 'Started working professionally',
+          description: 'Experience is counted from this date and updates on its own. Use {experience} or {years} in any text on the Profile, Home page or Recruiter summary.',
+        }),
+        resumes: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label (e.g. Software engineering)' }),
+            file: fields.pathReference({
+              label: 'PDF',
+              description: 'Put the PDF in public/resume first, then pick it here.',
+              pattern: 'public/resume/*.pdf',
+            }),
+          }),
+          {
+            label: 'Résumés',
+            description: 'One résumé: the button downloads it. Two or more: the button opens a menu to choose.',
+            itemLabel: (p) => p.fields.label.value || 'Résumé',
+          },
+        ),
         bookingLinks: fields.array(
           fields.object({
             title: fields.text({ label: 'Title' }),
@@ -118,7 +164,7 @@ export default config({
             summary: fields.text({ label: 'What it is', multiline: true }),
             idealFor: fields.text({ label: 'Ideal for', multiline: true }),
             url: fields.text({ label: 'Cal.com URL' }),
-            primary: fields.checkbox({ label: 'Primary CTA' }),
+            primary: fields.checkbox({ label: 'Main booking button' }),
           }),
           { label: 'Booking links', itemLabel: (p) => `${p.fields.title.value} · ${p.fields.minutes.value}m` },
         ),
@@ -131,7 +177,7 @@ export default config({
       schema: {
         title: fields.text({ label: 'Sheet title' }),
         lookingFor: fields.array(fields.text({ label: 'Role' }), { label: 'Looking for', itemLabel: (p) => p.value }),
-        experience: fields.text({ label: 'Experience' }),
+        experience: fields.text({ label: 'Experience', description: 'Write {experience} for the live total (e.g. 5 years 2 months) or {years} for whole years in words (e.g. five).' }),
         coreStack: fields.array(fields.text({ label: 'Tool' }), { label: 'Core stack', itemLabel: (p) => p.value }),
         noticePeriod: fields.text({ label: 'Notice period' }),
         workPreference: fields.text({ label: 'Work preference' }),
@@ -141,42 +187,28 @@ export default config({
           { label: 'Top selling qualities (do not repeat the résumé)', itemLabel: (p) => p.fields.title.value },
         ),
         visaNote: fields.text({ label: 'Visa' }),
-        highlights: fields.array(fields.text({ label: 'Highlight', multiline: true }), {
-          label: 'Highlights (numbers I can back up)',
-          itemLabel: (p) => p.value,
-        }),
       },
     }),
 
     home: singleton({
-      label: 'Home statements',
+      label: 'Home page text',
       path: 'content/home',
       schema: {
-        work: fields.object({
-          label: fields.text({ label: 'Chapter label' }),
-          statement: fields.text({ label: 'Statement', multiline: true }),
-          cta: fields.text({ label: 'Link text' }),
-        }, { label: 'Work' }),
-        logs: fields.object({
-          label: fields.text({ label: 'Chapter label' }),
-          statement: fields.text({ label: 'Statement', multiline: true }),
-          cta: fields.text({ label: 'Link text' }),
-        }, { label: 'Build logs' }),
-        projects: fields.object({
-          label: fields.text({ label: 'Chapter label' }),
-          statement: fields.text({ label: 'Statement', multiline: true }),
-          cta: fields.text({ label: 'Link text' }),
-        }, { label: 'Projects' }),
-        about: fields.object({
-          label: fields.text({ label: 'Chapter label' }),
-          statement: fields.text({ label: 'Statement', multiline: true }),
-          cta: fields.text({ label: 'Link text' }),
-        }, { label: 'About' }),
-        contactLabel: fields.text({ label: 'Contact label' }),
-        contactHeadline: fields.text({ label: 'Contact headline', multiline: true }),
-        contactLead: fields.text({ label: 'Contact lead', multiline: true }),
-        closingHeadline: fields.text({ label: 'Closing CTA headline (inner pages)', multiline: true }),
-        closingLead: fields.text({ label: 'Closing CTA lead', multiline: true }),
+        heroLine: fields.text({ label: 'Hero line under the name', multiline: true }),
+        intro: fields.text({ label: 'Intro paragraph', multiline: true }),
+        glanceTitle: fields.text({ label: 'Recruiter summary title' }),
+        ledgerTitle: fields.text({ label: 'Ledger title' }),
+        ledgerLead: fields.text({ label: 'Ledger lead', multiline: true }),
+        workTitle: fields.text({ label: 'Work section title' }),
+        workLead: fields.text({ label: 'Work section lead', multiline: true }),
+        rulesTitle: fields.text({ label: 'Principles title' }),
+        rulesLead: fields.text({ label: 'Principles lead', multiline: true }),
+        offClockTitle: fields.text({ label: 'Off the clock title' }),
+        offClockLead: fields.text({ label: 'Off the clock lead', multiline: true }),
+        contactHeadline: fields.text({ label: 'Closing headline (home)', multiline: true }),
+        contactLead: fields.text({ label: 'Closing lead (home)', multiline: true }),
+        closingHeadline: fields.text({ label: 'Closing headline (inner pages)', multiline: true }),
+        closingLead: fields.text({ label: 'Closing lead (inner pages)', multiline: true }),
       },
     }),
 
@@ -186,17 +218,38 @@ export default config({
       schema: {
         items: fields.array(
           fields.object({
-            label: fields.text({ label: 'Label' }),
-            handle: fields.text({ label: 'Handle' }),
-            url: fields.text({ label: 'URL' }),
+            network: fields.select({
+              label: 'Network',
+              options: [
+                { label: 'GitHub', value: 'github' },
+                { label: 'LinkedIn', value: 'linkedin' },
+                { label: 'X', value: 'x' },
+                { label: 'LeetCode', value: 'leetcode' },
+                { label: 'Bluesky', value: 'bluesky' },
+                { label: 'Medium', value: 'medium' },
+                { label: 'Instagram', value: 'instagram' },
+                { label: 'YouTube', value: 'youtube' },
+                { label: 'Email', value: 'email' },
+                { label: 'Website', value: 'website' },
+              ],
+              defaultValue: 'github',
+            }),
+            value: fields.text({
+              label: 'Username or email',
+              description: 'Just the username (no @, no link); the full link is built for you. For Email, the address. A full https:// link also works.',
+            }),
           }),
-          { label: 'Links', itemLabel: (p) => p.fields.label.value },
+          {
+            label: 'Links',
+            description: 'Shown as icon buttons in the hero and the footer, in this order.',
+            itemLabel: (p) => `${p.fields.network.value} · ${p.fields.value.value}`,
+          },
         ),
       },
     }),
 
     about: singleton({
-      label: 'Principles and stack',
+      label: 'About: principles, stack and interests',
       path: 'content/about',
       schema: {
         principles: fields.array(
@@ -213,33 +266,92 @@ export default config({
           }),
           { label: 'Stack groups', itemLabel: (p) => p.fields.name.value },
         ),
+        interests: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Interest' }),
+            note: fields.text({ label: 'One line (optional)', multiline: true }),
+          }),
+          { label: 'Off the clock (interests)', itemLabel: (p) => p.fields.label.value },
+        ),
       },
     }),
 
     ui: singleton({
-      label: 'Interface strings',
+      label: 'Interface text (buttons, labels, small headings)',
       path: 'content/ui',
       schema: {
-        navWork: fields.text({ label: 'Nav: Work' }),
-        navProjects: fields.text({ label: 'Nav: Projects' }),
-        navLogs: fields.text({ label: 'Nav: Build logs' }),
-        navAbout: fields.text({ label: 'Nav: About' }),
-        navContact: fields.text({ label: 'Nav: Contact' }),
-        bookCta: fields.text({ label: 'Primary CTA' }),
-        moreWaysToMeet: fields.text({ label: 'Booking chooser heading' }),
-        resumeLabel: fields.text({ label: 'Résumé button' }),
-        recruiterTrigger: fields.text({ label: 'Recruiter trigger' }),
-        recruiterEyebrow: fields.text({ label: 'Recruiter trigger eyebrow' }),
-        scrollHint: fields.text({ label: 'Scroll hint' }),
-        readCaseStudy: fields.text({ label: 'Read case study' }),
-        liveLabel: fields.text({ label: 'Live link' }),
-        codeLabel: fields.text({ label: 'Code link' }),
-        logsTitle: fields.text({ label: 'Logs page title' }),
-        logsLead: fields.text({ label: 'Logs page lead', multiline: true }),
-        workTitle: fields.text({ label: 'Work label' }),
-        footerTagline: fields.text({ label: 'Footer tagline' }),
-        copyLabel: fields.text({ label: 'Copy' }),
-        copiedLabel: fields.text({ label: 'Copied' }),
+        nav: fields.object({
+          work: fields.text({ label: 'Work' }),
+          projects: fields.text({ label: 'Projects' }),
+          logs: fields.text({ label: 'Build logs' }),
+          about: fields.text({ label: 'About' }),
+          glance: fields.text({ label: 'Recruiter summary button' }),
+          openMenu: fields.text({ label: 'Open menu (screen readers)' }),
+        }, { label: 'Navigation' }),
+        actions: fields.object({
+          book: fields.text({ label: 'Main booking button' }),
+          heroResume: fields.text({ label: 'Hero: résumé button' }),
+          resume: fields.text({ label: 'Résumé button' }),
+          fullSummary: fields.text({ label: 'Open full recruiter summary' }),
+          copy: fields.text({ label: 'Copy' }),
+          copied: fields.text({ label: 'Copied' }),
+          live: fields.text({ label: 'Live link' }),
+          code: fields.text({ label: 'Code link' }),
+          rss: fields.text({ label: 'Subscribe via RSS' }),
+          socials: fields.text({ label: 'Social links (screen readers)' }),
+          backHome: fields.text({ label: 'Back home (404)' }),
+        }, { label: 'Buttons and links' }),
+        almanac: fields.object({
+          yourSky: fields.text({ label: 'Your sky' }),
+          dial: fields.text({ label: 'Time slider (screen readers and tooltip)' }),
+          now: fields.text({ label: 'Back to now' }),
+        }, { label: 'Almanac (hero)' }),
+        glance: fields.object({
+          lookingFor: fields.text({ label: 'Looking for' }),
+          experience: fields.text({ label: 'Experience' }),
+          notice: fields.text({ label: 'Notice period' }),
+          work: fields.text({ label: 'How I work' }),
+          relocation: fields.text({ label: 'Relocation' }),
+          visa: fields.text({ label: 'Visa' }),
+          stack: fields.text({ label: 'Core stack' }),
+          whyMe: fields.text({ label: 'Qualities heading' }),
+        }, { label: 'Recruiter summary labels' }),
+        pages: fields.object({
+          workTitle: fields.text({ label: 'Work page title' }),
+          workLead: fields.text({ label: 'Work page intro', multiline: true }),
+          rolesTitle: fields.text({ label: 'Work page: roles heading' }),
+          toolingTitle: fields.text({ label: 'Work page: tooling heading' }),
+          workToolingLink: fields.text({ label: 'Home: link to the tooling' }),
+          projectsTitle: fields.text({ label: 'Projects page title' }),
+          projectsLead: fields.text({ label: 'Projects page intro', multiline: true }),
+          logsTitle: fields.text({ label: 'Build logs page title' }),
+          logsLead: fields.text({ label: 'Build logs page intro', multiline: true }),
+          aboutTitle: fields.text({ label: 'About page title' }),
+          aboutLead: fields.text({ label: 'About page intro', multiline: true }),
+          stackTitle: fields.text({ label: 'About page: stack heading' }),
+          notFoundTitle: fields.text({ label: '404 title' }),
+          notFoundLead: fields.text({ label: '404 text', multiline: true }),
+        }, { label: 'Page titles and intros' }),
+        reading: fields.object({
+          onThisPage: fields.text({ label: 'Table of contents heading' }),
+          builtWith: fields.text({ label: 'Label before the stack chips' }),
+          writtenBy: fields.text({ label: 'Written by (followed by your name)' }),
+          previous: fields.text({ label: 'Previous' }),
+          next: fields.text({ label: 'Next' }),
+          nextCaseStudy: fields.text({ label: 'Next case study' }),
+          minRead: fields.text({ label: 'min read (after the number)' }),
+          tldr: fields.text({ label: 'Short-version box heading (e.g. In short)' }),
+          updated: fields.text({ label: 'Updated (before the date)' }),
+        }, { label: 'Build logs and case studies' }),
+        close: fields.object({
+          otherWays: fields.text({ label: 'Other ways to meet' }),
+          colophon: fields.text({ label: 'Footer line' }),
+        }, { label: 'Page ending' }),
+        rumi: fields.array(fields.text({ label: 'Line' }), {
+          label: 'Rumi says',
+          description: 'Shown when someone hovers or taps Rumi. The first line is his greeting, used the first time; after that he picks at random.',
+          itemLabel: (p) => p.value,
+        }),
       },
     }),
   },
@@ -262,6 +374,10 @@ export default config({
         liveUrl: fields.text({ label: 'Live URL (optional)' }),
         codeUrl: fields.text({ label: 'Code URL (optional)' }),
         cover: fields.image({ label: 'Cover (optional)', directory: 'public/screens', publicPath: '/screens/' }),
+        privateNote: fields.text({
+          label: 'Nothing public to show? Say why (optional)',
+          description: 'With no cover, the project gets the dotted building card, and this is its caption. Empty: "Not public yet".',
+        }),
         coverArt: fields.select({
           label: 'Cover art (used when there is no screenshot)',
           options: [
@@ -302,9 +418,14 @@ export default config({
           defaultValue: 'side',
         }),
         status: fields.text({ label: 'Status' }),
+        year: fields.text({ label: 'Year (optional, shown in the ledger)' }),
         stack: fields.array(fields.text({ label: 'Tool' }), { label: 'Stack', itemLabel: (p) => p.value }),
         repoUrl: fields.text({ label: 'Repo URL' }),
         siteUrl: fields.text({ label: 'Package / site URL (optional)' }),
+        cardNote: fields.text({
+          label: 'Card caption (optional)',
+          description: 'Shown under the drawn house in the project list. Say why there is no screenshot. Empty: no card.',
+        }),
         order: fields.integer({ label: 'Order', defaultValue: 1 }),
         body: fields.mdx({ label: 'Page', components }),
       },
@@ -315,11 +436,40 @@ export default config({
       slugField: 'title',
       path: 'content/logs/*',
       format: { contentField: 'body' },
+      // New entries start from the skeleton in docs/blog (status: draft, every chapter stubbed).
+      template: 'docs/blog/template',
+      entryLayout: 'content',
+      columns: ['status', 'date'],
       schema: {
-        title: fields.slug({ name: { label: 'Title' } }),
+        title: fields.slug({
+          name: { label: 'Title', description: 'A claim or a result, not a topic. "Zero oversells under 50 parallel buyers" beats "Inventory locking".' },
+        }),
+        status: fields.select({
+          label: 'Status',
+          description: 'Only Published appears on the live site. Drafts and In review show in local dev with a flag.',
+          options: [
+            { label: 'Draft', value: 'draft' },
+            { label: 'In review', value: 'review' },
+            { label: 'Published', value: 'published' },
+          ],
+          defaultValue: 'published',
+        }),
         date: fields.date({ label: 'Date' }),
-        summary: fields.text({ label: 'Summary', multiline: true }),
+        updated: fields.date({ label: 'Last updated (optional)', description: 'Set when you rewrite a published post.' }),
+        summary: fields.text({ label: 'Summary', description: 'One sentence. Used for search results, the card and the share image.', multiline: true }),
+        tldr: fields.array(fields.text({ label: 'Line', multiline: true }), {
+          label: 'In short (2 to 4 lines)',
+          description: 'Shown above the story: what I built, the hardest problem, the number that proves it.',
+          itemLabel: (p) => p.value,
+        }),
+        stack: fields.array(fields.text({ label: 'Tool' }), {
+          label: 'Stack and tools',
+          description: 'Shown as chips under the title. Put the ones that matter most first.',
+          itemLabel: (p) => p.value,
+        }),
         tags: fields.array(fields.text({ label: 'Tag' }), { label: 'Tags', itemLabel: (p) => p.value }),
+        series: fields.text({ label: 'Series (optional)', description: 'Posts about the same project share this, e.g. slayply.' }),
+        repoUrl: fields.text({ label: 'Repo URL (optional)' }),
         cover: fields.image({ label: 'Cover (optional)', directory: 'public/screens', publicPath: '/screens/' }),
         body: fields.mdx({ label: 'Story', components }),
       },
@@ -335,7 +485,7 @@ export default config({
         company: fields.text({ label: 'Company' }),
         start: fields.text({ label: 'Start (e.g. Sep 2024)' }),
         end: fields.text({ label: 'End (e.g. Now)' }),
-        impact: fields.text({ label: 'Impact line', multiline: true }),
+        impact: fields.text({ label: 'What I did, how, and what it changed', description: 'A blank line starts a new paragraph. Home shows the first one only.', multiline: true }),
         order: fields.integer({ label: 'Order (1 = newest)', defaultValue: 1 }),
       },
     }),

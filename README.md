@@ -51,9 +51,9 @@ Without `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`, production builds use local stor
 
 1. Push the repo to GitHub (`devnadeemashraf/portfolio`).
 2. Vercel → **Add New Project** → import the repo. Framework: Next.js (auto-detected). Package manager: pnpm (auto-detected from the lockfile).
-3. Add the Keystatic env vars above, plus analytics vars below. Deploy.
+3. Deploy. No environment variables are needed to start. Add the analytics vars below when you want them, and the Keystatic ones above to edit online (until then `/keystatic` returns 404 in production).
 
-Résumé PDFs live in `public/resume/` and only the two master PDFs are committed (see `.gitignore`). `/resume` redirects to the forward-deployed PDF; the header menu offers both.
+The résumé lives at `public/resume/Nadeem_Ashraf_Resume.pdf`, the only PDF that is committed (see `.gitignore`). `/resume` and the two old PDF addresses redirect to it.
 
 ## Connect nadeemashraf.cyou
 

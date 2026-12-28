@@ -1,0 +1,156 @@
+---
+title: Raavi
+oneLiner: An open-source app that turns a script into a finished narration in your own cloned voice, on your own computer, in Urdu, Hindi and English.
+role: Sole engineer
+year: '2026'
+timeline: Public since December 2026
+team: Solo
+status: Open source, v0.1.0, Windows
+stack:
+  - Python
+  - FastAPI
+  - PyTorch
+  - OmniVoice
+  - Whisper
+  - React
+  - TypeScript
+liveUrl: https://devnadeemashraf.github.io/raavi/
+codeUrl: https://github.com/devnadeemashraf/raavi
+cover: /screens/raavi/cover.webp
+coverArt: blueprint
+coverNodes:
+  - Script
+  - OmniVoice
+  - Whisper check
+  - Sound search
+  - Mix and master
+coverStats:
+  - value: '3'
+    label: languages
+  - value: '8'
+    label: moods per voice
+  - value: '35'
+    label: tests
+featured: true
+order: 3
+---
+
+## The stake
+
+A cloned voice can sound right and still say the wrong word. In a long script you only find out by listening to all of it, and then again after every fix.
+
+Mixed languages make that harder. An Urdu sentence often carries English words, and the same word can be written in Urdu, Hindi or Latin letters. Then there's everything around the voice: the pauses, the footsteps, the background, the final loudness.
+
+Raavi takes a script and hands back the finished audio. The name (راوی) is Urdu for narrator. It's an early release, v0.1.0, and it runs on Windows. The [code is public](https://github.com/devnadeemashraf/raavi), and you can [hear it on its website](https://devnadeemashraf.github.io/raavi/) before you install anything. It has no usage numbers, so every figure below comes from the repo, its tests or an episode I made with it.
+
+<Figure
+  src="/figures/raavi-episode.jpg"
+  alt="An episode in Raavi: each Urdu line has a play button, a clarity score, a voice match score and its sound effects"
+  caption="The example episode from the repo. Every line can be played, changed and recorded again on its own."
+/>
+
+## The rules it has to keep
+
+- Your voice and your scripts **stay on your computer**. After the first download, neither is sent anywhere.
+- No line is accepted **without being listened to** first.
+- **No musical instruments**, anywhere. The background is your own cloned voice, humming.
+
+<Flow
+  caption="The path of one line. The highlighted node decides whether it gets recorded again."
+  nodes={[
+    { title: "Script", note: "text, mood, pauses, sounds", highlight: false },
+    { title: "OmniVoice", note: "speaks the line", highlight: false },
+    { title: "Check", note: "Whisper listens, WavLM compares voices", highlight: true },
+    { title: "Sound search", note: "effects found by description", highlight: false },
+    { title: "Mix", note: "placed, balanced, mastered", highlight: false },
+  ]}
+/>
+
+## Checking a word by its sound
+
+The obvious check is to transcribe the recording and compare it with the script. It breaks at once. If the script says "balance", Whisper may write balance, بیلنس or बैलेंस. All three are correct, and a text comparison fails two of them.
+
+So Raavi compares **sounds, not spelling**. Every word, in any of the three scripts, is reduced to a short string of rough sounds. "Video" comes out the same from Latin, Urdu and Hindi letters. Then the two strings are lined up sound by sound. A wrong vowel costs little, because vowels are where the scripts differ most, and a wrong consonant costs more. Pairs that speech recognition itself mixes up sit in between.
+
+<Code
+  filename="phonetics.py"
+  code={`WEAK = set("aiuh")
+WEAK_COST = 0.25
+CLOSE = {"sz", "fu", "td", "kg", "cj", "pb", "pf", "bu"}
+
+def _change_cost(a: str, b: str) -> float:
+      if a == b:
+          return 0.0
+      if a in WEAK and b in WEAK:
+          return WEAK_COST
+      return 0.5 if a + b in CLOSE or b + a in CLOSE else 1.0`}
+/>
+
+The result is a score for the line and a list of the words that weren't heard clearly. A second model compares the voice with your sample. If either falls short, the line is recorded again, up to three times on the normal setting and six on the best one, and the best take stays.
+
+<Decision
+  chose="Comparing rough sounds across all three scripts."
+  considered="Comparing the text, which fails a word that was said correctly but written in another script."
+  because="Speech recognition picks its own script for a word, so spelling can't tell a wrong word from a right one."
+  tradeoff="Rough means rough. The Urdu letters ت and ٹ count as the same sound, so the check won't catch those two being swapped. That still takes an ear, and the Pronunciations list is where you fix it."
+/>
+
+On a test episode of 19 segments, the kept takes scored **97 to 100% on pronunciation** and 93 to 98% on voice similarity. Those are the app's own scores, so they say how close it got to its target, not how a listener would rate it.
+
+The tests hold both sides of this. The same word has to match across scripts, and when one word in a sentence is swapped, the check has to name that word.
+
+## Fitting on a 4 GB graphics card
+
+The model that speaks and the model that listens don't fit on a 4 GB card together. One has to wait in normal memory while the other works, and each swap costs seconds.
+
+Checking each line right after recording it would mean a swap or two per line. So Raavi **speaks every line first, and listens to them all afterwards**. Only the lines that failed go into the next round.
+
+<Callout kind="gotcha">
+
+Learning a voice needs about 2 GB more than speaking with it, and a 4 GB card doesn't have that. So that one part runs on the processor, then goes back to the card.
+
+</Callout>
+
+<Decision
+  chose="Recording in rounds, with one large model on the card at a time."
+  considered="Checking each line as soon as it's spoken, which swaps the models once or twice per line."
+  because="It keeps the app usable on a 4 GB card, and the number of swaps depends on the rounds, not on the length of the script."
+  tradeoff="You can't hear a checked line until the whole round has been spoken."
+/>
+
+## Finding sounds without letting music in
+
+A script can ask for "door creaking" in plain words. Raavi searches FSD50K, a library of about 51,000 recordings, by meaning, and only uses clips in the public domain.
+
+Keeping music out takes two passes. The first reads labels, titles and tags, and drops anything that mentions an instrument, a song or a beat. That leaves 11,340 clips. But a label can be wrong or missing, so the second pass listens: each candidate is compared with descriptions like "drums and percussion rhythm", and refused if it comes too close.
+
+The background had to follow the same rule. Raavi asks your cloned voice to hold a note, takes the steadiest parts, tunes them to one pitch and layers them into a loop.
+
+<Decision
+  chose="Refusing a doubtful clip, even if that leaves a line with no effect."
+  considered="Trusting the labels alone, which lets a clip through when its label is wrong or missing."
+  because="A missing sound is easy to notice and fix. A stray melody under someone's voice breaks a rule of the app."
+  tradeoff="Some harmless clips are lost too. A title with the word 'loop' or 'bell' is enough."
+/>
+
+The mix then lowers the effects while somebody speaks and brings the whole episode to -14 LUFS. A test checks that loudness, checks that nothing clips, and checks that a "dead silence" in the script really is silent.
+
+<Metrics
+  items={[
+    { value: "101 s", label: "mastered episode from a test script of 19 segments and 44 sound effects" },
+    { value: "35", label: "tests for scripts, moods, sound matching, the mix and the local server, all passing" },
+    { value: "11,340", label: "public-domain clips left to search after the label and title filter" },
+  ]}
+/>
+
+## How I built it
+
+Spec first, then tests, then code. I wrote down what Raavi is before building it: who it's for, what it needs to run, and what it may never do. The three rules at the top come from that. Then I worked in small pieces, each one starting with a failing test, with Claude Code as the tool. The full loop is in [my build log](/logs/how-i-use-ai-in-my-production-workflow).
+
+The tests hold the parts a test can judge: scripts, sound matching, loudness and silence. Whether a line sounds right is still decided by listening, and that part is mine.
+
+## What I'd change
+
+The tests don't cover the models. They run without a graphics card, which keeps them quick, but it means no test tells me how good a recording sounds. A small set of fixed lines, scored on every model change, is the gap I'd close first.
+
+The rest are limits to know before you try it. It needs Windows and about 15 GB of free space, and without an NVIDIA card it's slow. The code is MIT, but the voice model's licence doesn't allow commercial use. And the app can't tell whose voice you give it, so the rule is written in the README: clone only your own, or that of someone who agreed.

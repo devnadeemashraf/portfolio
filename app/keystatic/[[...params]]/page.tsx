@@ -1,6 +1,8 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { keystaticEnabled } from '@/lib/keystatic-enabled';
+import KeystaticApp from './KeystaticApp';
 
-import { makePage } from '@keystatic/next/ui/app';
-import config from '../../../keystatic.config';
-
-export default makePage(config);
+export default function KeystaticPage() {
+  if (!keystaticEnabled) notFound();
+  return <KeystaticApp />;
+}

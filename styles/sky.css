@@ -1,0 +1,279 @@
+/* ---------- the sky ---------- */
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--sky-text);
+  background: var(--b1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sky-hero { min-height: max(40rem, 100svh); }
+.sky-page { min-height: clamp(22rem, 46svh, 30rem); }
+
+/* flat bands, hard edges. Each band changes colour on its own beat, top first. */
+.sky-bands {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  display: flex;
+  flex-direction: column;
+}
+.sky-bands i {
+  display: block;
+  transition: background-color var(--sky-dur) var(--ease-sky);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.sky-bands i:nth-child(1) { flex: 34; background: var(--b1); }
+.sky-bands i:nth-child(2) { flex: 17; background: var(--b2); }
+.sky-bands i:nth-child(3) { flex: 13; background: var(--b3); }
+.sky-bands i:nth-child(4) { flex: 11; background: var(--b4); }
+.sky-bands i:nth-child(5) { flex: 10; background: var(--b5); }
+.sky-bands i:nth-child(6) { flex: 15; background: var(--b6); }
+
+/* stars: only what the phase allows */
+.sky-stars { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.sky-stars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: calc(var(--stars) * (0.45 + var(--i) * 0.06));
+  transition: opacity var(--sky-dur) var(--ease-sky);
+  transition-delay: calc(var(--i) * 60ms);
+}
+.sky-stars i[data-big] { width: 3px; height: 3px; }
+
+/* the sun, or the moon. It sets behind the roofs (z under the skyline). */
+.sky-orb {
+  --arc: clamp(14rem, 55svh, 34rem);
+  --size: clamp(3.2rem, 2rem + 4vw, 6.5rem);
+  --x0: 0.55;
+  --span: 0.42;
+  position: absolute;
+  z-index: -1;
+  left: calc((var(--x0) + var(--orb-x, 0.82) * var(--span)) * 100%);
+  bottom: calc(clamp(5rem, 12vw, 10rem) + var(--orb-y, 0.25) * var(--arc) - var(--size) * 0.35);
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  transition:
+    left var(--sky-dur) var(--ease-sky),
+    bottom var(--sky-dur) var(--ease-sky);
+}
+.sky-page .sky-orb { --arc: clamp(8rem, 30svh, 16rem); --size: clamp(2.6rem, 1.8rem + 3vw, 4.5rem); }
+@media (max-width: 760px) {
+  /* on phones the sun travels the strip between the actions and the roofs */
+  .sky-orb { --x0: 0; --span: 1; --arc: 6.5rem; --size: 2.6rem; bottom: calc(6rem + var(--orb-y, 0.25) * var(--arc)); }
+  .sky-page .sky-orb { --arc: 4rem; bottom: calc(4.5rem + var(--orb-y, 0.25) * var(--arc)); }
+}
+.sky-orb span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--orb);
+  /* two flat halos, hard-edged like the bands */
+  box-shadow:
+    0 0 0 calc(var(--size) * 0.22) color-mix(in srgb, var(--halo-1) 55%, transparent),
+    0 0 0 calc(var(--size) * 0.5) color-mix(in srgb, var(--halo-2) 30%, transparent);
+  transition: background-color var(--sky-dur) var(--ease-sky), box-shadow var(--sky-dur) var(--ease-sky);
+}
+/* moon: a crescent cut by the night itself */
+[data-orb='moon'] .sky-orb span,
+.sky[data-phase='night'] .sky-orb span {
+  background: transparent;
+  box-shadow: inset calc(var(--size) * -0.26) calc(var(--size) * 0.08) 0 0 var(--orb);
+}
+.sky[data-phase='night'] .sky-orb { left: 78%; bottom: 52%; }
+
+.sky-content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- rooftops ---------- */
+
+.skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(8.5rem, 4rem + 14vw, 15.5rem);
+  z-index: 0;
+  pointer-events: none;
+}
+.sky-page .skyline { height: max(5.5rem, 13.75vw); max-height: 15rem; }
+@media (min-width: 1745px) { .sky-page .skyline { max-height: none; height: 15rem; } }
+
+.skyline .far { fill: var(--far); transition: fill var(--sky-dur) var(--ease-sky); }
+.skyline .near,
+.skyline .owl { fill: var(--ground); }
+.skyline .stroke { fill: none; stroke: var(--ground); stroke-width: 4; stroke-linecap: round; }
+.skyline .trunk { stroke-width: 9; }
+.skyline .pole { stroke-width: 5; }
+.skyline .wire { fill: none; stroke: var(--ground); stroke-width: 1.6; }
+
+.skyline .win {
+  fill: var(--win);
+  transition: fill 900ms var(--ease-sky);
+  transition-delay: calc(400ms + var(--i) * 110ms);
+}
+
+.skyline .owl {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 700ms var(--ease-out), translate 900ms var(--ease-out);
+}
+[data-phase='night'] .skyline .owl {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 900ms;
+}
+.skyline .owl-eye { fill: #f3b23c; }
+.skyline .owl-beak { fill: #6b4a2a; }
+
+.skyline .rumi { pointer-events: auto; cursor: pointer; outline: none; }
+.skyline .rumi .hit { fill: transparent; }
+.skyline .rumi-tail { fill: none; stroke: var(--rumi-point); transition: stroke var(--sky-dur) var(--ease-sky); stroke-width: 3.6; stroke-linecap: round; transform-origin: 11px -2px; }
+.skyline .rumi-coat { fill: var(--rumi-coat); }
+.skyline .rumi-shade { fill: var(--rumi-shade); }
+.skyline .rumi-chest { fill: var(--rumi-chest); }
+.skyline .rumi-point { fill: var(--rumi-point); }
+.skyline .rumi-mask { opacity: 0.92; }
+.skyline .rumi-nose { fill: var(--rumi-point); }
+.skyline .rumi-eye { fill: var(--rumi-eye); }
+.skyline .rumi-pupil { fill: #0d0a12; rx: var(--rumi-pupil); transition: rx 900ms var(--ease-sky); }
+.skyline .rumi :is(.rumi-coat, .rumi-shade, .rumi-chest, .rumi-point, .rumi-eye) {
+  transition: fill var(--sky-dur) var(--ease-sky);
+}
+.skyline .rumi-ear { transform-box: fill-box; transform-origin: 50% 100%; }
+.skyline .rumi:focus-visible .hit { stroke: var(--accent); stroke-width: 1.4; rx: 6; }
+.skyline .rumi[data-mood='1'] .rumi-tail { animation: tail 700ms var(--ease-out); }
+.skyline .rumi[data-mood='0'] .rumi-ear.l,
+.skyline .rumi[data-mood='1'] .rumi-ear.r { animation: ear 420ms var(--ease-out); }
+.skyline .rumi:hover .rumi-ear.r { animation: ear 420ms var(--ease-out); }
+
+@keyframes tail {
+  30% { transform: rotate(-22deg); }
+  65% { transform: rotate(12deg); }
+}
+@keyframes ear {
+  40% { transform: rotate(-16deg) scaleY(0.86); }
+}
+
+/* the close: the same sky as the top of the page, a little shorter */
+.sky-hero.close-sky { min-height: clamp(32rem, 82svh, 46rem); --horizon: clamp(10rem, 6rem + 13vw, 17rem); }
+/* its light bands stay below the text, so the words always sit on the three deep ones */
+.close-sky .sky-bands i:nth-child(1) { flex: 46; }
+.close-sky .sky-bands i:nth-child(2) { flex: 28; }
+.close-sky .sky-bands i:nth-child(3) { flex: 26; }
+.close-sky .sky-bands i:nth-child(4) { flex: 0 0 calc(var(--horizon) * 0.2); }
+.close-sky .sky-bands i:nth-child(5) { flex: 0 0 calc(var(--horizon) * 0.25); }
+.close-sky .sky-bands i:nth-child(6) { flex: 0 0 calc(var(--horizon) * 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-bands i, .sky-stars i { transition-delay: 0ms; }
+}
+
+/* Inner pages: the bands collect at the horizon so titles always sit on the deep top band. */
+.sky-page .sky-bands i:nth-child(1) { flex: 1 1 auto; }
+.sky-page .sky-bands i:nth-child(2) { flex: 0 0 2.2rem; }
+.sky-page .sky-bands i:nth-child(3) { flex: 0 0 1.8rem; }
+.sky-page .sky-bands i:nth-child(4) { flex: 0 0 1.6rem; }
+.sky-page .sky-bands i:nth-child(5) { flex: 0 0 1.5rem; }
+.sky-page .sky-bands i:nth-child(6) { flex: 0 0 clamp(3rem, 1.5rem + 3.5vw, 4.5rem); }
+.sky-page .sky-orb { --x0: 0.8; --span: 0.16; }
+@media (max-width: 760px) { .sky-page .sky-orb { display: none; } }
+
+/* Rumi's lines: a speech bubble set in the page's own type, pinned above him */
+.rumi-says {
+  position: fixed;
+  z-index: 60;
+  max-width: min(17rem, 80vw);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--ground);
+  font-size: var(--t-sm);
+  font-weight: 560;
+  line-height: 1.35;
+  pointer-events: none;
+  translate: -50% calc(-100% - 12px);
+  animation: says 380ms var(--ease-out) both;
+}
+.rumi-says::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  translate: -50% 0;
+  rotate: 45deg;
+}
+@keyframes says {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+/* the close keeps its sun in the right-hand lane, clear of the headline; on phones there's no room for it */
+.close-sky .sky-orb { --x0: 0.68; --span: 0.28; }
+@media (max-width: 760px) { .close-sky .sky-orb { display: none; } }
+/* text on the sky uses the sky's own ink, so it reads on light daytime bands too */
+.close-sky .email-link { text-decoration-color: color-mix(in oklab, var(--sky-text) 40%, transparent); }
+.close-sky .email-copy { color: var(--sky-text); }
+.close-sky .email-copy[data-done] { color: var(--sky-text); }
+
+/* ---------- parallax ----------
+   Each sky is its own scroll timeline. Distant layers drift with the scroll so they move slower than
+   the page: stars and the sun most, then the bands, then the far roofs. The near roofs, Rumi and the
+   text never move, so the skyline always meets the ground with no seam. Pure CSS; browsers without
+   scroll-driven animations (and anyone who prefers reduced motion) get the still sky. */
+
+/* the last band carries its colour past its edge, so drifting bands never show a gap (above them, .sky is already b1) */
+.sky-bands::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 60svh;
+  background: var(--b6);
+  transition: background-color var(--sky-dur) var(--ease-sky) 450ms;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sky { view-timeline: --sky block; }
+    .sky-stars { --drift: 42svh; }
+    .sky-orb { --drift: 34svh; }
+    .sky-bands { --drift: 22svh; }
+    .skyline-far { --drift: 7svh; }
+    .sky-page { --drift-scale: 0.55; }
+
+    .sky-stars, .sky-orb, .sky-bands, .skyline-far {
+      will-change: transform;
+      animation: sky-sink linear both;
+      animation-timeline: --sky;
+      /* the top sky: still at rest, drifting as it scrolls away */
+      animation-range: exit 0% exit 100%;
+    }
+    /* the hero text lifts a little faster and dims, so the sky takes over as it leaves */
+    .sky-hero:not(.close-sky) .sky-content {
+      animation: sky-lift linear both;
+      animation-timeline: --sky;
+      animation-range: exit 0% exit 100%;
+    }
+    /* the closing sky arrives from below: its distant layers rise into place and settle */
+    .close-sky :is(.sky-stars, .sky-orb, .sky-bands, .skyline-far) {
+      animation-name: sky-rise;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes sky-sink { to { transform: translateY(calc(var(--drift) * var(--drift-scale, 1))); } }
+@keyframes sky-rise { from { transform: translateY(calc(var(--drift) * var(--drift-scale, 1) * -0.6)); } }
+@keyframes sky-lift { to { transform: translateY(-10svh); opacity: 0.25; } }

@@ -19,7 +19,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     bright,
     dim,
     name: p.name,
-    monogram: p.monogram,
     right: 'nadeemashraf.cyou/logs',
     fontSize: title.length > 60 ? 62 : 72,
   });

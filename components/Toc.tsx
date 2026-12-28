@@ -20,12 +20,12 @@ export function Toc({ headings, label = 'On this page' }: { headings: { text: st
 
   return (
     <nav aria-label={label} className="toc">
-      <p className="label">{label}</p>
+      <p className="toc-title">{label}</p>
       <ol>
-        {headings.map((h, i) => (
+        {headings.map((h) => (
           <li key={h.id}>
             <a href={`#${h.id}`} aria-current={active === h.id ? 'true' : undefined}>
-              <span className="mono">{String(i + 1).padStart(2, '0')}</span> {h.text}
+              {h.text}
             </a>
           </li>
         ))}

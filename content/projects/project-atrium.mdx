@@ -1,0 +1,126 @@
+---
+title: Project Atrium
+oneLiner: An online fashion store, not launched yet, built so that one payment makes one order and the last item is never sold twice.
+role: Sole engineer
+year: '2026'
+timeline: First version built, being rebuilt from the ground up
+team: Solo
+status: Pre-launch
+stack:
+  - TypeScript
+  - Next.js
+  - Node.js
+  - Express
+  - PostgreSQL
+  - Redis
+  - Docker
+liveUrl: ''
+codeUrl: ''
+privateNote: Being rebuilt from the ground up
+coverArt: storefront
+coverNodes:
+  - Storefront
+  - Express API
+  - Payment webhooks
+  - PostgreSQL
+  - Redis
+coverStats:
+  - value: '1'
+    label: order per payment
+  - value: '0'
+    label: oversells
+  - value: 2,100+
+    label: tests
+featured: true
+order: 2
+---
+
+## The stake
+
+A small fashion shop often sells through chat messages. That doesn't scale: every order starts as a conversation, and stock and price questions arrive faster than anyone can answer them. A proper store answers those questions itself, but it also has to be right about money and stock with nobody watching.
+
+Project Atrium is that store. It's pre-launch, so nothing here is a number from real customers. This page describes the first version, and every figure comes from tests and load runs I wrote to break it. I'm now rebuilding it from the ground up, so there's nothing public to click yet.
+
+## The rules I set before writing code
+
+Three promises shaped everything else. I wrote them as plain sentences first, then as tests, then as code.
+
+- A payment creates **exactly one** order, however many times the payment provider tells us about it.
+- A piece of stock is **never sold twice**, however many people reach for it at the same instant.
+- A new kind of product is **data**, not a deploy.
+
+<Flow
+  caption="The path of one purchase. The highlighted node is where the two hardest promises are kept."
+  nodes={[
+    { title: "Storefront", note: "Next.js, static pages", highlight: false },
+    { title: "API", note: "Node.js, Express", highlight: true },
+    { title: "Payments", note: "webhooks", highlight: false },
+    { title: "PostgreSQL", note: "orders, unique claims", highlight: false },
+    { title: "Redis", note: "stock locks, shared cache", highlight: false },
+  ]}
+/>
+
+## The order that must happen once
+
+Payment providers don't promise to tell you something once. They promise to tell you at least once, and they retry when they think you didn't hear. A naive handler turns every retry into another order, and the customer finds out when two parcels arrive.
+
+So I treat every webhook as a claim to be won, not a message to be obeyed. The handler tries to insert the event's identity under a unique index. Exactly one attempt can win that insert, and every replay loses and walks away quietly.
+
+<Decision
+  chose="A unique-index claim in PostgreSQL on every webhook event."
+  considered="An in-memory check, which each copy of the server would answer differently. A lock in application code, which is one more thing to get wrong."
+  because="The database is the one place every replica agrees on. A constraint can't be raced, and a check-then-insert in code can."
+  tradeoff="Every event costs one extra insert, and the payment code now owns a small table of claims to keep tidy."
+/>
+
+To test it, I did the unkind thing: fifty concurrent replays of the same webhook. The system produced one order.
+
+## The last item in the cart
+
+Overselling is a race. Two buyers read "1 in stock" in the same millisecond, and both are right until the second write lands. For a small shop with limited pieces, that's a refund and an apology.
+
+I put a per-item lock in Redis in front of the stock decrement. Whoever holds the lock for that item decides, and everyone else waits and then sees the truth. To check it, I ran twenty-five rounds of fifty parallel buyers fighting over the same items. Zero oversells, in every round.
+
+<Decision
+  chose="Per-item Redis locks around stock changes."
+  considered="One lock for the whole checkout, which makes a buyer of one item wait for a buyer of another."
+  because="The contention is per product, not per store, so locking a single item keeps unrelated purchases moving."
+  tradeoff="Redis is now on the critical path of checkout. And a lock has a lifetime: too short, and it can expire while its owner is still working. Too long, and a crash holds up the queue."
+/>
+
+## Pages that stay fast
+
+A storefront is read thousands of times for every time it's written. Rendering every view on demand repeats work the backend has already done.
+
+The storefront uses incremental static regeneration, with a shared in-flight cache so that a burst of identical requests waits on one fetch instead of starting many. In a local load test, **211 thousand page requests reached the backend only twenty times.** That's the number I care about most, because it decides how the store behaves on a busy launch day.
+
+<Decision
+  chose="Static pages that refresh themselves, with one shared fetch per page."
+  considered="Rendering on every request, which sends the backend the same question thousands of times."
+  because="Most visitors want the same few pages at the same moment."
+  tradeoff="A page can be slightly out of date, so it can't be the thing that decides whether an item is still in stock."
+/>
+
+## A catalogue that is data
+
+Fashion isn't one shape. One kind of product has sizes, another has dimensions, a third has neither. If each kind needs a developer and a deploy, every new idea waits on an engineer.
+
+So I modelled product types as data. A new type is a record with its own fields and rules, and the store understands it the moment it's saved. Customers may write their names in more than one script, so validation understands Latin, Arabic and Devanagari text.
+
+<Metrics
+  items={[
+    { value: "1 order", label: "from 50 concurrent replays of the same webhook" },
+    { value: "0 oversells", label: "across 25 rounds of 50 parallel buyers" },
+    { value: "211K → 20", label: "page requests versus backend hits in a local load test" },
+  ]}
+/>
+
+Behind all of it sit more than 2,100 unit and integration tests, and an OpenAPI 3.1 description generated from the same Zod contracts the code uses, so the documentation can't drift from the code.
+
+## How I built it
+
+Spec first, then tests, then code. The three promises became a written design before there was anything to run, and each one became a test built to break it. AI agents work inside that process, with a set of engineering skills: one to question the design, one to cut it into small pieces, one that starts each piece with a failing test, and one that reviews the result. I approve the design, and I decide what's done. The full loop is in [my build log](/logs/how-i-use-ai-in-my-production-workflow).
+
+## What I'd change
+
+I'm already changing it: the store is being rebuilt from the ground up. The three promises stay. What I'm watching are the two trade-offs above, because Redis sits on the critical path of checkout and the lock lifetimes need care. The first version has only been tested locally, so real customers will be the next test.

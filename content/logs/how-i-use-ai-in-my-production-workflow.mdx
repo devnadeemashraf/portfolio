@@ -1,7 +1,20 @@
 ---
 title: How I use AI in my production workflow
 date: 2026-11-09
+updated: 2026-12-29
 summary: The loop, the files and the guardrails I put around coding agents so that I stay in charge of what ships, and what I'm still learning to add.
+tldr:
+  - The results come from the process around the model, not from which model it is.
+  - I review a spec before any code exists, and tests decide when the work is done.
+  - The rules that must never break are enforced by hooks, not by instructions.
+stack:
+  - Claude Code
+  - Cursor
+  - Antigravity
+  - Matt Pocock's skills
+  - Spec Kit
+  - OpenAI API
+  - Gemini API
 tags:
   - AI
   - Workflow
@@ -15,7 +28,7 @@ Five years in, I've stopped asking which model is best. The results come from th
 
 ## The loop
 
-Anthropic's guidance for agentic coding comes down to a rhythm: explore the code, plan, implement, verify, commit. Mine is the same rhythm with more of it written down. This is the loop my latest project, [slayply](/open-source/slayply), runs on, and every coding session follows it.
+Anthropic's guidance for agentic coding comes down to a rhythm: explore the code, plan, implement, verify, commit. Mine is the same rhythm with more of it written down. This is the loop I built [slayply](/projects/slayply) with.
 
 <Flow
   caption="One session, start to finish. A human reviews and merges; the agent never does."
@@ -32,7 +45,7 @@ Anthropic's guidance for agentic coding comes down to a rhythm: explore the code
 
 I don't ask a model to build something. I write a spec: the problem, the behaviour, the edge cases and what's out of scope. Then I review it before any code exists. A wrong assumption costs a sentence to fix in a spec and a day to fix in a pull request.
 
-This is the idea behind GitHub's Spec Kit, where a specification drives the plan, the task list and the implementation. I keep the specification in the repo as one file, plus an architecture decision record for every non-obvious choice. Slayply has twenty-three of them.
+This is the idea behind GitHub's Spec Kit, where a specification drives the plan, the task list and the implementation. I keep the specification in the repo as one file, plus an architecture decision record for every non-obvious choice. Slayply keeps ten of them, after I dropped the ones its second version made untrue.
 
 <Decision
   chose="Review the spec before generation, not only the code after."
@@ -55,9 +68,30 @@ This portfolio works the same way: a plan, a roadmap and a handoff file.
 
 Agents also invent APIs. So I make them check the installed type definitions or the package registry before using a function, and I record verified versions in one file. It's a small rule that has saved me many confusing build errors.
 
+A green suite can lie too. An audit I asked for on the rebuild of [Project Atrium](/projects/project-atrium) found that one test had never run in any check. It was a `.tsx` file, and the config only looked for `.ts`. Everything was green, because nobody had asked it. Now a test counts the test files and fails if one is in no suite. For new behaviour there's one more rule: break the code once on purpose, and see the test go red.
+
+## A fresh pair of eyes for anything with money in it
+
+An agent that has just written some code reads it kindly. So on that rebuild, orders and payments got a separate review: a new session, reading the code as it stands and not the last change.
+
+It found a race. If a buyer cancelled in the instant between looking up the order and marking it paid, the code treated the payment as a harmless repeat. Money taken, and no alert. The tests were passing at the time. The fix came with a test that forces that exact order of events.
+
+<Decision
+  chose="A separate review session for sign-in and money."
+  considered="Letting the session that wrote the code review it, which keeps the same assumptions."
+  because="It reads what the code does, not what it was meant to do."
+  tradeoff="It costs time and tokens, so small changes only get a light check."
+/>
+
+## Who decides
+
+I set the goal and the limits, and I make the choices that are hard to undo. That doesn't mean I'm always right. For the rebuild I asked for email and password sign-in. The agent pointed out that hashing passwords safely probably wouldn't fit the CPU limit of the hosting I'd picked. I weighed the options and chose sign-in without passwords.
+
+I want an agent that argues. What it can't do is settle the argument: the reason goes into a decision record, and the choice is mine.
+
 ## Guardrails that don't depend on good behaviour
 
-Instructions can be ignored. Hooks can't. In slayply, a hook script runs around the agent's actions. It blocks edits to the spec and the lockfile, blocks commits to `main`, force-pushes and merges, and refuses to open a pull request unless the handoff pointer was updated. I added subagents with narrow jobs: an architect for trade-offs, a reviewer that checks the diff against my coding standards, and a red-team pass that hunts for bypasses.
+Instructions can be ignored. Hooks can't. In slayply, a hook script runs around the agent's actions. It blocks edits to the lockfile, blocks reading secrets, and blocks commits to `main`, force-pushes and merges. While building the first version I also used subagents with narrow jobs: an architect for trade-offs, a reviewer that checks the diff against my coding standards, and a red-team pass that hunts for bypasses.
 
 <Decision
   chose="Enforce the rules that must never break with hooks, and leave the rest to written guidance."
@@ -74,26 +108,40 @@ I use more than one:
 - **Antigravity** to try agent-first workflows.
 - **The OpenAI and Gemini APIs** when I'm building something with a model inside it.
 
-## Monitored vibe-coding
+## Engineering skills, not one long prompt
 
-Andrej Karpathy named vibe coding: you describe, accept what comes back and keep going. I do that for throwaway tools, but I stay in the room, watching and steering. It's fine for something only I depend on. It isn't how I'd ship something other people rely on, and that's what everything above is for.
+A prompt is easy to forget and hard to improve. A skill is a set of instructions the agent loads for one kind of work, so I can fix it once and use it everywhere.
+
+I mostly follow [Matt Pocock's skills](https://github.com/mattpocock/skills). I've found them more useful than the others I've tried, and they're my go-to now. They're small, and each does one job, so I stay in charge of the order:
+
+- **`grill-with-docs`** questions my plan until it's sharp, and writes down the terms and decisions along the way.
+- **`to-spec`** turns that conversation into a spec, and agrees with me where the tests will sit.
+- **`to-tickets`** cuts the spec into thin slices. Each one goes through every layer and can be checked on its own.
+- **`tdd`** builds one slice at a time: a failing test, then only enough code to pass it.
+- **`code-review`** reads the result twice, once against the repo's standards and once against the spec.
+- **`handoff`** writes a note for the next session, so nothing depends on memory.
+
+Every project I write goes through this same loop.
+
+The order matters more than the wording. Tests come from the spec, and code comes from the tests, so the agent is never the one deciding what "working" means.
 
 ## What I'm still learning
 
-These are things I haven't used properly yet, but I can see how they'd help:
+These are things I've started but don't use well yet:
 
-- **Graphify.** It builds a knowledge graph of a codebase, so an agent asks the graph about functions, calls and dependencies instead of grepping and re-reading files. It parses code locally, writes a reusable `graph.json`, and can plug in through MCP. The pitch is fewer tokens and more accurate answers on big repos. I want to try it on a larger codebase, and check its claims before I repeat them.
-- **MCP servers**, so agents reach the systems I work with directly, instead of me pasting context in.
-- **Evals**, so that when I change a prompt I can measure whether it got better.
-- **Parallel sessions**, running several agents on separate branches at once.
+- **Graphify.** It builds a knowledge graph of a codebase, so an agent can ask about functions and dependencies instead of re-reading files. I've started using it on Atrium, mainly to map the code before an audit. The pitch is fewer tokens and better answers. I haven't measured either, so I won't repeat it as fact.
+- **MCP servers.** [MochiJS](/projects/mochijs) ships with one configured, for a code graph. I'd like agents to reach more of the systems I work with, instead of me pasting context in.
+- **Evals.** slayply has a graded run: four made-up applicants, each with a trap question, scored for invented claims. I haven't recorded a result for version 2 yet, so changing a prompt there is still partly a guess.
+- **Parallel sessions.** Running several agents on separate branches at once is the one I haven't really tried.
 
 ## What I'd change
 
-My loop is heavy for a small change, and I sometimes skip steps when I'm in a hurry. I'd like a lighter path for one-line fixes that still keeps the tests and the review.
+My loop is heavy for a small change. I'd like a lighter path for one-line fixes that still keeps the tests and the review.
 
 ## Sources
 
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices), Anthropic.
+- [Skills for Real Engineers](https://github.com/mattpocock/skills), Matt Pocock's agent skills.
 - [Spec Kit](https://github.com/github/spec-kit), GitHub's spec-driven development toolkit.
 - [AGENTS.md](https://agents.md), a shared format for agent instructions.
 - [Graphify](https://github.com/Graphify-Labs/graphify), the codebase knowledge-graph tool.

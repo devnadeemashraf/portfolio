@@ -1,20 +1,71 @@
-navWork: Work
-navProjects: Projects
-navLogs: Build logs
-navAbout: About
-navContact: Contact
-bookCta: Book a 15-min intro
-moreWaysToMeet: More ways to meet
-resumeLabel: Résumé
-recruiterTrigger: Recruiter? Here's the 30-second version
-recruiterEyebrow: Open to roles
-scrollHint: Scroll to read the story
-readCaseStudy: Read the case study
-liveLabel: Live
-codeLabel: Code
-logsTitle: Build logs
-logsLead: "Long-form stories of how I built things, told start to finish: the decisions, the dead ends, and the trade-offs I'd make again."
-workTitle: Work
-footerTagline: Built with Next.js · Hosted on Vercel
-copyLabel: Copy
-copiedLabel: Copied
+nav:
+  work: Work
+  projects: Projects
+  logs: Build logs
+  about: About
+  glance: At a glance
+  openMenu: Open menu
+actions:
+  book: Book a 15-min intro
+  heroResume: Get my résumé
+  resume: Résumé
+  fullSummary: Full summary
+  copy: Copy
+  copied: Copied
+  live: Live
+  code: Code
+  rss: Subscribe via RSS
+  socials: Find me elsewhere
+  backHome: Back home
+almanac:
+  yourSky: Your sky
+  dial: Scrub the day
+  now: Back to now
+glance:
+  lookingFor: Looking for
+  experience: Experience
+  notice: Notice period
+  work: How I work
+  relocation: Relocation
+  visa: Visa
+  stack: Core stack
+  whyMe: Why me
+pages:
+  workTitle: Work
+  workLead: "I've grown through three roles at one company, always close to the customers. The products are confidential, so here's what I did and what it changed, and the tooling I could open-source."
+  rolesTitle: Roles
+  toolingTitle: Tooling I built at work, and open-sourced
+  workToolingLink: See the tooling I open-sourced
+  projectsTitle: Projects
+  projectsLead: Outside work I build the things I wish existed. Where the code is open, I link it so you can read it.
+  logsTitle: Build logs
+  logsLead: "Long-form stories of how I built things, start to finish: the decisions, the dead ends, and the trade-offs I'd make again."
+  aboutTitle: About
+  aboutLead: I reach for boring, proven tools, and I'd rather leave a codebase my teammates can change without fear.
+  stackTitle: What I reach for
+  notFoundTitle: Nothing logged here.
+  notFoundLead: The owl looked everywhere. This page isn't in the almanac.
+reading:
+  onThisPage: On this page
+  builtWith: Built with
+  writtenBy: Written by
+  previous: Previous
+  next: Next
+  nextCaseStudy: Next case study
+  minRead: min read
+  tldr: In short
+  updated: Updated
+close:
+  otherWays: Other ways to meet
+  colophon: Built with Next.js. The sky follows your clock.
+rumi:
+  - Hi. I'm Rumi. You may continue.
+  - "I'm Rumi. He builds things. I supervise."
+  - Not now. I'm watching the sky.
+  - Every decision on this site was approved by me. Mostly.
+  - You hover, I ignore. That's the arrangement.
+  - Book a call with him. I'm busy.
+  - I knocked a bug off the table once. You're welcome.
+  - Treats are accepted. So are job offers, apparently.
+  - The owl gets the night shift. The roof is mine.
+  - "Yes, I'm the best-looking thing on this page."

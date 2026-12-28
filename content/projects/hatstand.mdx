@@ -1,0 +1,161 @@
+---
+title: Hatstand
+oneLiner: A free, open-source résumé builder where you type straight onto the finished page and keep one version for every job.
+role: Sole engineer
+year: '2026'
+timeline: Public since December 2026
+team: Solo
+status: Live, open source, v0.1.0
+stack:
+  - TypeScript
+  - React
+  - Vite
+  - Typst (WebAssembly)
+  - Zustand
+liveUrl: https://hatstand.onrender.com
+codeUrl: https://github.com/devnadeemashraf/hatstand
+cover: /screens/hatstand/cover.webp
+coverArt: blueprint
+coverNodes:
+  - Page editor
+  - Master + versions
+  - Template JSON
+  - Typst (WASM)
+  - SVG and PDF
+coverStats:
+  - value: '0'
+    label: accounts or servers
+  - value: '117'
+    label: browser checks
+  - value: '17'
+    label: unit tests
+featured: true
+order: 4
+---
+
+## The stake
+
+If you apply for several kinds of role, you end up with several résumés. Each one starts as a copy of the last. Then your phone number changes, and you have to remember which files still have the old one.
+
+The other half of the problem is layout. One extra line in a word processor can push a heading onto page two, and you find out while the application form is open in the next tab.
+
+Hatstand is my answer to both. You click a line on the finished page and type. One master résumé holds every version of itself, and each version stores only what it changes. It's an early release, v0.1.0. It's [live](https://hatstand.onrender.com), and the code is public. It has no usage numbers yet, so every figure below comes from the repo or its tests.
+
+<Figure
+  src="/figures/hatstand-editor.png"
+  alt="The Hatstand editor: versions of a sample résumé on the left, the typeset page in the middle, and the inspector on the right"
+  caption="The page is the editor. The tinted line has its own wording in this version."
+/>
+
+## The rules it has to keep
+
+Three promises shape the rest of the design.
+
+- What you see on screen **is the PDF**, and nothing you type can break the layout.
+- You write a fact **once**, and every version keeps up.
+- Your résumé **stays in your browser**. There's no account and no server that receives it.
+
+<Flow
+  caption="The path of one edit. The highlighted node is where a version is worked out from Master."
+  nodes={[
+    { title: "Page", note: "live text over the drawing", highlight: false },
+    { title: "Resolve", note: "Master + one version's changes", highlight: true },
+    { title: "Template JSON", note: "plain data, no markup", highlight: false },
+    { title: "Typst", note: "WebAssembly, in the browser", highlight: false },
+    { title: "SVG or PDF", note: "same engine for both", highlight: false },
+  ]}
+/>
+
+## A preview that can't lie
+
+Plenty of editors show you one thing and export another, because the screen and the PDF are drawn by different code. Line breaks move, and a résumé that fitted on one page doesn't any more.
+
+So Hatstand uses one typesetter for both. **Typst runs in the browser as WebAssembly and draws the page on screen and in the PDF, from the same template.** While you edit a section, live text sits exactly over its place in that drawing. When you click away, the section settles back into the real thing.
+
+Typst also reports where every line landed. That's how a click finds the right line, and how the editor knows how much room is left. "Fit to one page" uses the same engine: it tightens the section spacing first, then the lines and margins, and touches the text size last. It redraws after each step and stops as soon as the page count is one.
+
+<Decision
+  chose="Typst compiled to WebAssembly, for both the screen and the export."
+  considered="Drawing the page in HTML and exporting it with something else, which gives you two layouts to keep equal."
+  because="With one engine there's no second layout to drift from the first."
+  tradeoff="The compiler is about 28 MB, or roughly 11 MB gzipped. The first visit to the editor has to wait for it. After that it comes from the browser's cache."
+/>
+
+<Callout kind="gotcha">
+
+A half-started engine can lock up for good if you start it again. If one WebAssembly module fails while the other is still loading, a retry can leave the engine with two memories, and it then breaks at random. So a retry waits for both to settle, and always begins with a new engine.
+
+</Callout>
+
+## Versions that keep up
+
+A copy is the easy way to make a version, and it's also the bug. The moment you duplicate a file, the two start to drift.
+
+In Hatstand a version isn't a copy. It's a short list of differences from Master: the lines it reworded, the items it hid, the order it changed and the styling it overrode. The page you see is worked out from Master plus that list, every time.
+
+<Code
+  filename="model.ts, shortened"
+  code={`type Variant = {
+    id: string
+    name: string
+    // base is what Master said when this line was reworded
+    text: Record<string, { value: string; base: string }>
+    hidden: string[]
+    order: Record<string, string[]>
+    style: Partial<Style>
+}`}
+/>
+
+The hard case is when both sides change. Say you reworded a line for one job, and later improved the same line in Master. Overwriting your wording would be wrong, and so would saying nothing. So **each reworded line also remembers what Master said when you changed it.** If Master has moved on since, the version shows a line to review, and you choose "Use Master's" or "Keep this one".
+
+<Decision
+  chose="Versions stored as differences, each with the Master text it was based on."
+  considered="A full copy per job, which is simpler to edit and starts drifting at once."
+  because="An edit to Master then reaches every version with no syncing step, and a real conflict can be spotted by comparing two strings."
+  tradeoff="Every edit has to know whether it belongs to Master or to one version, so adding, moving and deleting each have two paths."
+/>
+
+The browser tests walk through this: make a version, reword a line, change Master, check that the line is flagged, then resolve it both ways.
+
+## Numbers that don't go stale
+
+"Five years of experience" is only true for a year. In Hatstand you can press `=` and insert a value that's calculated from a date, or a shared fact you type once and use in several places.
+
+That needs a formula, and the quick way to run a formula in JavaScript is `eval`. I wrote a small parser instead. It knows arithmetic, rounding, dates and the names you've defined, and nothing else. A mistake gets an explanation, and a broken formula can't be inserted.
+
+## A backup file is a stranger
+
+With no account, your backup file is how a résumé moves between devices. It's also a file that anyone could have written and sent to you.
+
+So nothing in a backup is trusted. Every field is checked, numbers are held to a range the page can be drawn with, unknown blocks are dropped, and only web, mail and phone links survive. A strict Content Security Policy sits behind that, and it allows WebAssembly but not text run as code.
+
+The Typst package didn't fit that policy, because it builds a few small functions from strings as it starts. I patch those at build time with the same functions written out by hand. If the package changes, the build stops and tells me to look again.
+
+<Decision
+  chose="A strict security policy, with a build-time patch for the one package that broke it."
+  considered="Allowing text to run as code, which is one word in the policy and fixes the package straight away."
+  because="Loosening the policy would have loosened it for everything on the page, including text from someone else's backup."
+  tradeoff="I own a patch against a dependency, so upgrading Typst needs a careful look."
+/>
+
+To test it, I wrote a backup meant to do harm, with script links and markup in the name. The test opens it in the built site, served with the same headers as the hosting config. The page is drawn, and nothing runs.
+
+<Metrics
+  items={[
+    { value: "117", label: "checks across five browser test files, run in real Chrome, all passing" },
+    { value: "17", label: "unit tests for the document model, formulas, backups and LaTeX export, all passing" },
+    { value: "15", label: "screens checked for text contrast, target size and accessible names" },
+  ]}
+/>
+
+## How I built it
+
+Spec first, then tests, then code. Hatstand's spec follows one person from opening the page to closing it, with every branch they can take. Each of the 63 branches is marked as tested, built or left for later, so it's always clear what's proven and what isn't.
+
+I built it in small pieces, each one starting with a failing test, with Claude Code as the tool. The full loop is in [my build log](/logs/how-i-use-ai-in-my-production-workflow).
+
+Nothing counts as done until the gate passes: formatting, types, unit tests and a build, then the browser tests in real Chrome. One of those opens the built site under the live security headers, because the development server doesn't send them and would hide a mistake like the Typst one.
+
+## What I'd change
+
+The trade-off I'd work on first is the size of that first download. The rest is a list of things it doesn't do yet. Phones can read, switch versions and export, but they can't edit. There's no Word export, no PDF import and no sync between devices, so if you clear your browser, a backup is the only way back. LaTeX export covers Latin text, and other scripts need a different compiler and a font that has them.

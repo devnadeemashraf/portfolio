@@ -1,53 +1,122 @@
-/* Design tokens: pure grayscale. Dark is default. Maps 1:1 to design frame 14. */
+/* Dusk Almanac: tokens.
+   The ground is the rooftop silhouette ink; the sky is six flat bands that change with the hour. */
+
 :root {
+  --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
+  --font-read: var(--f-read), ui-serif, Georgia, serif;
+  --font-figure: var(--f-mono), ui-monospace, monospace;
+
+  /* ground (silhouette ink) */
+  --ground: #15121e;
+  --ground-2: #1c1828;
+  --ground-3: #241f33;
+  --line: #322c43;
+  --line-soft: #251f33;
+  --text: #f1ebf6;
+  --text-2: #bdb4cc;
+  --text-3: #9389a6;
+
+  /* type scale (fluid) */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-xl: clamp(1.6rem, 1.25rem + 1.4vw, 2.35rem);
+  --t-section: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --t-2xl: clamp(2.2rem, 1.5rem + 3vw, 4rem);
+  --t-hero: clamp(3.4rem, 1.2rem + 9.2vw, 9.5rem);
+
+  /* space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+
+  --wrap: 1240px;
+  --gutter: clamp(1.15rem, 0.6rem + 2.4vw, 3rem);
+  --radius: 10px;
+  --radius-sm: 5px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sky: cubic-bezier(0.65, 0, 0.35, 1);
+  --sky-dur: 1400ms;
+
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --ink: #f5f5f5;
-  --muted: #a3a3a3;
-  --unread: #383838;
-  --line: #262626;
-  --accent: #ffffff;
-  --accent-soft: #1f1f1f;
-  --on-accent: #0a0a0a;
-
-  /* motion */
-  --dur-fast: 120ms;
-  --dur-base: 200ms;
-  --dur-slow: 350ms;
-  --dur-story: 700ms;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --stagger: 70ms;
-  --rise: 14px;
-  --rise-scroll: 56px;
-  --blur-in: 10px;
-  --scale-in: 0.96;
-  --fill-start: 40vh;
-  --fill-span: 85vh;
-
-  /* space (4px base) */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
-  --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-30: 120px;
-
-  /* radius */
-  --r-1: 6px; --r-2: 9px; --r-3: 12px; --r-4: 16px; --r-5: 22px; --r-full: 999px;
-
-  --font-mono: var(--font-geist-mono);
-  --header-h: 64px;
-  --container: 1200px;
-  --gutter: clamp(20px, 5vw, 48px);
-  --split-gap: clamp(48px, 7vw, 112px);
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --ink: #0a0a0a;
-  --muted: #525252;
-  --unread: #d0d0d0;
-  --line: #e5e5e5;
-  --accent: #0a0a0a;
-  --accent-soft: #ededed;
-  --on-accent: #fafafa;
+/* ---------- phases ---------- */
+/* b1 is the top of the sky, b6 sits on the horizon. far = distant roofs. */
+
+:root,
+[data-phase='dusk'] {
+  --b1: #1b1a36; --b2: #2c2347; --b3: #4b2b52; --b4: #82364f; --b5: #c94e3a; --b6: #ef9a57;
+  --far: #2a1d31;
+  --orb: #ffd18a; --halo-1: #f3a660; --halo-2: #df7a4a;
+  --accent: #f6a565; --accent-ink: #241016;
+  --win: #ffc874; --sky-text: #fbf4f6; --sky-text-2: #f0d9e2;
+  --stars: 0.55;
+}
+
+[data-phase='night'] {
+  --b1: #08081a; --b2: #0d0c22; --b3: #13122d; --b4: #1a1838; --b5: #232045; --b6: #2e2a55;
+  --far: #1d1a33;
+  --orb: #ece7f7; --halo-1: #2a2752; --halo-2: #24214a;
+  --accent: #c6bfff; --accent-ink: #120f2a;
+  --win: #ffcf7d; --sky-text: #f3efff; --sky-text-2: #c9c3e6;
+  --stars: 1;
+}
+
+[data-phase='dawn'] {
+  --b1: #23234d; --b2: #3a3566; --b3: #5e4878; --b4: #9a6488; --b5: #d9858b; --b6: #f6be98;
+  --far: #3a2c4b;
+  --orb: #ffe0c2; --halo-1: #f6ae95; --halo-2: #e59392;
+  --accent: #f7b39a; --accent-ink: #2a1420;
+  --win: #ffd492; --sky-text: #fff6f3; --sky-text-2: #f2dde4;
+  --stars: 0.25;
+}
+
+[data-phase='golden'] {
+  --b1: #2b4a80; --b2: #4a5b8f; --b3: #775f8d; --b4: #b86a6f; --b5: #e8904f; --b6: #f7bd5e;
+  --far: #4a3448;
+  --orb: #fff0c4; --halo-1: #fbd27c; --halo-2: #f2ae5c;
+  --accent: #f7c060; --accent-ink: #2a1a08;
+  --win: #3a2f4a; --sky-text: #fffaf0; --sky-text-2: #fbe9d6;
+  --stars: 0;
+}
+
+[data-phase='day'] {
+  --b1: #245d9f; --b2: #326cae; --b3: #4277b4; --b4: #6c9cce; --b5: #98bfe0; --b6: #c9def0;
+  --far: #5e6f95;
+  --orb: #fff8e2; --halo-1: #d9e8f4; --halo-2: #b5d0ea;
+  --accent: #f4c95d; --accent-ink: #211a05;
+  --win: #2b2638; --sky-text: #ffffff; --sky-text-2: #e6eff9;
+  --stars: 0;
+}
+
+/* Rumi, seal-point Siamese: cream coat, dark points, blue eyes. The light of the hour changes him;
+   pupils are slits in daylight and wide at night. */
+:root, [data-phase='dusk'] {
+  --rumi-coat: #c99a8a; --rumi-shade: #a3706c; --rumi-chest: #dcb4a2; --rumi-point: #2e2024;
+  --rumi-eye: #8fd3ff; --rumi-pupil: 0.8px;
+}
+[data-phase='night'] {
+  --rumi-coat: #4d4868; --rumi-shade: #3b3756; --rumi-chest: #5d5879; --rumi-point: #1a1626;
+  --rumi-eye: #a8e6ff; --rumi-pupil: 1.15px;
+}
+[data-phase='dawn'] {
+  --rumi-coat: #d9c2c4; --rumi-shade: #b89fa8; --rumi-chest: #ead8d5; --rumi-point: #382a35;
+  --rumi-eye: #8fd3ff; --rumi-pupil: 0.7px;
+}
+[data-phase='golden'] {
+  --rumi-coat: #f2d3a4; --rumi-shade: #d8a872; --rumi-chest: #fae5c2; --rumi-point: #4a3126;
+  --rumi-eye: #74bdf2; --rumi-pupil: 0.45px;
+}
+[data-phase='day'] {
+  --rumi-coat: #f1e6d4; --rumi-shade: #d6c3a8; --rumi-chest: #faf3e6; --rumi-point: #4a362b;
+  --rumi-eye: #6cb6ec; --rumi-pupil: 0.35px;
 }

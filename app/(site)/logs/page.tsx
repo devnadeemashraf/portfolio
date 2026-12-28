@@ -1,43 +1,41 @@
 import type { Metadata } from 'next';
-import { ClosingCta } from '@/components/ClosingCta';
-import { LogsIndex } from '@/components/LogsIndex';
+import { PageSky } from '@/components/PageSky';
+import { Ledger } from '@/components/Ledger';
+import { Close } from '@/components/Close';
 import { Rss } from '@/components/Icons';
-import Link from 'next/link';
-import { getHome, getLogs, getProfile, getUi } from '@/lib/content';
+import { formatDay, getLogs, getUi } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Build logs',
-  description: 'Long-form stories of how I built things, narrated start to finish: the decisions, the dead ends and the trade-offs.',
+  description: 'Long-form stories of how I built things, start to finish: the decisions, the dead ends and the trade-offs.',
   alternates: { canonical: '/logs', types: { 'application/rss+xml': '/logs/rss.xml' } },
 };
 
 export default async function LogsPage() {
-  const [logs, ui, home, profile] = await Promise.all([getLogs(), getUi(), getHome(), getProfile()]);
-  const tags = [...new Set(logs.flatMap((l) => l.tags))];
+  const [logs, ui] = await Promise.all([getLogs(), getUi()]);
+  const entries = logs.map((l) => ({
+    key: l.slug,
+    href: `/logs/${l.slug}`,
+    when: formatDay(l.date),
+    title: l.title,
+    summary: l.summary,
+    kind: l.tags[0] ?? 'Build log',
+    note: `${l.minutes} ${ui.reading.minRead}`,
+  }));
 
   return (
     <>
-      <div className="container page-head">
-        <p className="label">{home.logs.label}</p>
-        <h1 className="display page-title">{ui.logsTitle}</h1>
-        <div className="logs-lead-row">
-          <p className="lead page-lead">{ui.logsLead}</p>
-          <Link href="/logs/rss.xml" className="btn btn-ghost"><Rss /> Subscribe via RSS</Link>
-        </div>
-        <LogsIndex
-          tags={tags}
-          logs={logs.map((l) => ({
-            slug: l.slug, title: l.title, summary: l.summary, tags: [...l.tags], date: l.date, minutes: l.minutes,
-          }))}
-        />
-      </div>
-      <ClosingCta
-        headline={home.closingHeadline}
-        lead={home.closingLead}
-        bookUrl={profile.booking?.url ?? '#'}
-        bookLabel={ui.bookCta}
-        bookTitle={profile.booking?.title}
+      <PageSky
+        title={ui.pages.logsTitle}
+        lead={ui.pages.logsLead}
+        meta={<a href="/logs/rss.xml" className="crumb"><Rss size={16} /> {ui.actions.rss}</a>}
       />
+      <div className="ground">
+        <section className="wrap section" aria-label="All build logs">
+          <Ledger entries={entries} label="Build logs" />
+        </section>
+      </div>
+      <Close />
     </>
   );
 }

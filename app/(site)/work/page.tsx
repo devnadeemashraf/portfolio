@@ -1,48 +1,40 @@
 import type { Metadata } from 'next';
-import { ClosingCta } from '@/components/ClosingCta';
-import { FeaturedCard, Rows } from '@/components/Rows';
-import { getExperience, getHome, getProfile, getTools, getUi } from '@/lib/content';
+import { PageSky } from '@/components/PageSky';
+import { Ledger } from '@/components/Ledger';
+import { Close } from '@/components/Close';
+import { Timeline } from '@/components/Timeline';
+import { getEntries, getExperience, getUi } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Work',
-  description: 'Where I have worked as a forward deployed and software engineer, and the tooling I built there and open-sourced.',
+  description: 'My three roles in freight-tech, what the work changed, and the tooling I built there and open-sourced.',
   alternates: { canonical: '/work' },
 };
 
 export default async function WorkPage() {
-  const [experience, tools, home, profile, ui] = await Promise.all([getExperience(), getTools(), getHome(), getProfile(), getUi()]);
-  const [current, ...earlier] = experience;
-  const atWork = tools.filter((t) => t.origin === 'work');
+  const [experience, entries, ui] = await Promise.all([getExperience(), getEntries(), getUi()]);
+  const atWork = entries.filter((e) => e.origin === 'work');
 
   return (
     <>
-      <div className="container page-head">
-        <p className="label">{home.work.label}</p>
-        <h1 className="display page-title">Work</h1>
-        <p className="lead page-lead">
-          At AVRL I built the company&apos;s own internal products, then used them to work with clients while building more of their solutions.
-          Those products are confidential and protected by patents, so I can&apos;t show them. Here&apos;s where I&apos;ve worked, and the tooling I could open-source.
-        </p>
-        {current && (
-          <FeaturedCard
-            coverLabel={`${current.start} — ${current.end}`}
-            coverTitle={current.role}
-            chip="Now"
-            meta={current.company}
-            title={current.role}
-            text={current.impact}
-          />
+      <PageSky title={ui.pages.workTitle} lead={ui.pages.workLead} />
+      <div className="ground">
+        <section className="wrap section work-split" aria-labelledby="stints-title">
+          <div className="section-head work-head">
+            <h2 id="stints-title" className="section-title">{ui.pages.rolesTitle}</h2>
+          </div>
+          <Timeline roles={experience} />
+        </section>
+        {atWork.length > 0 && (
+          <section className="wrap section" aria-labelledby="tooling-title">
+            <div className="section-head">
+              <h2 id="tooling-title" className="section-title">{ui.pages.toolingTitle}</h2>
+            </div>
+            <Ledger entries={atWork} filters={false} label="Tooling built at work" />
+          </section>
         )}
-        <Rows
-          label="Earlier"
-          items={earlier.map((e) => ({ key: e.slug, kind: `${e.start} — ${e.end}`, title: e.role, text: e.impact, chip: 'AVRL' }))}
-        />
-        <Rows
-          label="Tooling I built at work, and open-sourced"
-          items={atWork.map((t) => ({ key: t.slug, href: `/open-source/${t.slug}`, kind: t.kind, title: t.title, text: t.tagline, chip: t.stack[0] }))}
-        />
       </div>
-      <ClosingCta headline={home.closingHeadline} lead={home.closingLead} bookUrl={profile.booking?.url ?? '#'} bookLabel={ui.bookCta} bookTitle={profile.booking?.title ?? undefined} />
+      <Close />
     </>
   );
 }

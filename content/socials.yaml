@@ -1,10 +1,9 @@
 items:
-  - label: GitHub
-    handle: devnadeemashraf
-    url: https://github.com/devnadeemashraf
-  - label: LinkedIn
-    handle: nadeemashraf06
-    url: https://www.linkedin.com/in/nadeemashraf06
-  - label: LeetCode
-    handle: NadeemAshraf
-    url: https://leetcode.com/u/NadeemAshraf
+  - network: github
+    value: devnadeemashraf
+  - network: linkedin
+    value: nadeemashraf06
+  - network: leetcode
+    value: NadeemAshraf
+  - network: email
+    value: official.nadeemashraf@gmail.com

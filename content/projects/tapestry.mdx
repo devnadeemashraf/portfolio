@@ -1,0 +1,132 @@
+---
+title: Tapestry
+oneLiner: An open-source Android app that reads a metro card over NFC and shows its balance, trips and spending.
+role: Sole engineer
+year: '2026'
+timeline: Public since December 2026
+team: Solo
+status: Open source, v1.1.0, Android
+stack:
+  - Kotlin
+  - Jetpack Compose
+  - NFC
+  - Room
+  - Gradle
+liveUrl: https://devnadeemashraf.github.io/tapestry/
+codeUrl: https://github.com/devnadeemashraf/tapestry
+cover: /screens/tapestry/cover.webp
+coverArt: blueprint
+coverNodes:
+  - Metro card
+  - Card reader
+  - Trip rules
+  - Phone storage
+  - Screens
+coverStats:
+  - value: 20,000
+    label: damaged replies survived
+  - value: '3'
+    label: commands it can send, all read-only
+featured: true
+order: 6
+---
+
+## The stake
+
+A RuPay metro card holds your balance and your last few trips, but it has no screen. You find out what's left at the gate, usually with people behind you.
+
+Tapestry reads the card with your phone. Tap it and you see the balance, the trips and what the month cost. It keeps the history too, because the card's own log is short and rolls over.
+
+It's open source, at v1.1.0, and there's one thing to know first: **it hasn't been confirmed on a real card yet.** The format isn't public, so I built the reader from community research and tested it against a simulated card. If yours doesn't read, the app can copy a scan report for an [issue](https://github.com/devnadeemashraf/tapestry/issues), and it leaves out your card number.
+
+<Figure
+  src="/figures/tapestry-screens.webp"
+  alt="Three Tapestry screens side by side: a card with its balance, a list of trips, and a chart of monthly spending"
+  caption="Card, trips and spending, with sample data."
+/>
+
+## The rules it has to keep
+
+- It can **only read** a card. It can't pay, add money or change anything.
+- Your cards and trips **stay on the phone**.
+- Any card, however strange, ends in **a clear message and not a crash**.
+
+<Flow
+  caption="The path of one tap. The highlighted node is where an unknown card meets the app."
+  nodes={[
+    { title: "Card", note: "NFC, read only", highlight: false },
+    { title: "Reader", note: "plain Kotlin, no Android", highlight: true },
+    { title: "Rules", note: "taps into trips and top-ups", highlight: false },
+    { title: "Storage", note: "private to the app", highlight: false },
+    { title: "Screens", note: "Jetpack Compose", highlight: false },
+  ]}
+/>
+
+## Reading a card with no manual
+
+The notes I worked from come from people who took the same cards apart. They could be wrong, and a card can always send something nobody expected. So the reader checks every length before it trusts it, and every failure leaves by the same door.
+
+I tested it with a fake card that answers like the notes say, and then with **20,000 random and damaged replies**. None of them may crash the reader. I also had a tool plant small bugs in the code to see whether the tests notice, and the build fails if they catch fewer than 80%.
+
+<Decision
+  chose="Modules split by role, with the card reader in plain Kotlin."
+  considered="One Android module with folders, where nothing stops a screen from talking to the card. A module per feature, which pays off with several teams, and I'm one person."
+  because="Android code doesn't even compile in there, so the reader can be tested in seconds without a phone."
+  tradeoff="More build files to look after, and a simulated card is still not a real one."
+/>
+
+## A promise you can check
+
+It's a payment card, so "trust me" isn't good enough. The app has code for three commands, and all three only read. There's no code in it that could spend from a card.
+
+<Code
+  filename="Apdu.kt, shortened"
+  code={`// The only commands Tapestry can send. All of them read.
+internal object Apdu {
+      fun select(name: ByteArray): ByteArray = ...
+      fun readRecord(file: Int, record: Int): ByteArray = ...
+      fun processingOptions(pdolData: ByteArray): ByteArray = ...
+}`}
+/>
+
+The card number is never stored. To recognise a card next time, Tapestry keeps the last four digits and a keyed fingerprint made with a secret from your own phone.
+
+<Decision
+  chose="A fingerprint keyed with a secret made at install."
+  considered="Storing the number encrypted, which still keeps the number, or a plain hash, which can be guessed because there are few enough card numbers."
+  because="Without the secret, the database can't be turned back into a card number."
+  tradeoff="Reinstalling makes a new secret, so your history starts again. On a rooted phone, both can be read."
+/>
+
+## Going online for one thing
+
+The first version had no internet permission at all, which made the privacy promise easy to check. It also meant every fix needed a new download by hand.
+
+Now the app goes online to look for its own updates, and for nothing else. One class is allowed to open a connection, it lives in a module that can't see card code, and a test fails if that changes. An update has to match the installed app's signature before it runs, and if the app then fails to settle three times, it goes back to the version you had.
+
+<Decision
+  chose="Internet access for updates only, with the limit enforced in code."
+  considered="Staying offline and asking people to look for new downloads. A separate updater app."
+  because="Fixes reach phones without a trip to GitHub, and card data still never leaves the phone."
+  tradeoff="The old promise was a missing permission that anyone could see. The new one rests on the source and its tests."
+/>
+
+<Metrics
+  items={[
+    { value: "20,000", label: "random and damaged replies thrown at the reader in its tests" },
+    { value: "100", label: "tests passing in the reader, rules and update modules, run locally without a phone" },
+    { value: "3", label: "commands the app can send to a card, all of them read-only" },
+  ]}
+/>
+
+## How I built it
+
+Spec first, then tests, then code. One design document sets the goals and, just as clearly, what the app will not do. Seven short decision records hold the choices with lasting consequences. The repo's own rule for a change is four steps: write a test that fails for the right reason, pass it with the least code, tidy up while it's green, then run the full check.
+
+I used AI agents and the same engineering skills I use everywhere: question the design, write the spec, build test-first, review. The build is the referee. It fails if a screen reaches past its module, if coverage drops, or if the app grows too big.
+
+## What I'd change
+
+A real card comes first. Until one has been read, the format is a well-tested guess.
+
+There are limits I accepted too. Top-ups are worked out from the balance rising between two taps, so a top-up and a ride that cancel out go unseen. The gates in Lucknow aren't mapped yet, so you name each station once. And because the app can load its own updates, it can't go on Google Play as it is.

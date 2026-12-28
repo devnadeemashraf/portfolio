@@ -1,0 +1,16 @@
+role: Software Engineer I
+company: AVRL · freight-tech automation, US
+start: Mar 2023
+end: Sep 2024
+impact: >-
+  I built the API that runs customers' decision trees, called 1M+ times a day
+  with peaks near 4M, and the Chrome extensions that all 30+ customers use every
+  day, which save 100+ manual hours a week.
+
+  The API is Python and FastAPI, with Celery and Redis, on Cloud Run. A tree that
+  points back at itself would never finish, so it detects the cycle and refuses
+  the tree. A cache answers 85% of calls, so most requests never run a tree at
+  all.
+
+  I also open-sourced two of the internal tools I'd written.
+order: 2

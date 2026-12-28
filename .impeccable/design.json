@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Dusk Almanac",
+  "extensions": {
+    "colorMeta": {
+      "ground": { "role": "neutral", "displayName": "Silhouette Ink", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "ground-2": { "role": "neutral", "displayName": "Raised Ink", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "ground-3": { "role": "neutral", "displayName": "Deep Ink", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "line": { "role": "neutral", "displayName": "Rule", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "line-soft": { "role": "neutral", "displayName": "Soft Rule", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#251f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "text": { "role": "neutral", "displayName": "Moon White", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "text-2": { "role": "neutral", "displayName": "Haze", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "text-3": { "role": "neutral", "displayName": "Dim", "tonalRamp": ["#0f0d17", "#15121e", "#1c1828", "#241f33", "#322c43", "#9389a6", "#bdb4cc", "#f1ebf6"] },
+      "band-1": { "role": "secondary", "displayName": "Band 1, top of sky (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "band-2": { "role": "secondary", "displayName": "Band 2 (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "band-3": { "role": "secondary", "displayName": "Band 3 (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "band-4": { "role": "secondary", "displayName": "Band 4 (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "band-5": { "role": "secondary", "displayName": "Band 5 (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "band-6": { "role": "secondary", "displayName": "Band 6, horizon (dusk)", "tonalRamp": ["#1b1a36", "#2c2347", "#4b2b52", "#82364f", "#c94e3a", "#ef9a57", "#f6c39a", "#fbe6d4"] },
+      "far-roofs": { "role": "secondary", "displayName": "Far Roofs (dusk)", "tonalRamp": ["#120c16", "#1d1424", "#2a1d31", "#3a2c4b", "#4a3448", "#6a5470", "#a08cab", "#d8cce0"] },
+      "orb": { "role": "secondary", "displayName": "Sun / Moon (dusk)", "tonalRamp": ["#4a2a10", "#7a4a1c", "#b0702e", "#df7a4a", "#f3a660", "#ffd18a", "#ffe3b8", "#fff4e2"] },
+      "accent": { "role": "primary", "displayName": "Phase Ember (dusk)", "tonalRamp": ["#241016", "#4a2216", "#7a3a1e", "#b0592c", "#df7a4a", "#f6a565", "#f9c69a", "#fde6d2"] },
+      "accent-ink": { "role": "primary", "displayName": "Ember Ink (dusk)", "tonalRamp": ["#120810", "#241016", "#3a1c22", "#5a2c30", "#82364f", "#b06070", "#d8a0aa", "#f2dde2"] },
+      "window-lit": { "role": "tertiary", "displayName": "Lit Window (dusk)", "tonalRamp": ["#3a2a10", "#6a4a18", "#a07024", "#d09a40", "#ffc874", "#ffd492", "#ffe4b8", "#fff4e0"] },
+      "sky-text": { "role": "neutral", "displayName": "Sky Text (dusk)", "tonalRamp": ["#2a2026", "#4a3a42", "#7a6870", "#a8949e", "#d0bcc6", "#f0d9e2", "#f8eaef", "#fbf4f6"] },
+      "sky-text-2": { "role": "neutral", "displayName": "Sky Text Muted (dusk)", "tonalRamp": ["#2a2026", "#4a3a42", "#7a6870", "#a8949e", "#d0bcc6", "#f0d9e2", "#f8eaef", "#fbf4f6"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The name across the hero bands only." },
+      "headline": { "displayName": "Headline", "purpose": "Page, section and closing titles." },
+      "title": { "displayName": "Title", "purpose": "Ledger entry titles, stint roles, rule headings, prose h3." },
+      "lead": { "displayName": "Lead", "purpose": "Hero role line, page and section leads, in Literata." },
+      "body-read": { "displayName": "Reading body", "purpose": "Logs and case studies in a 42rem column." },
+      "body": { "displayName": "Interface body", "purpose": "Tables, buttons, nav and all structural text." },
+      "label": { "displayName": "Label", "purpose": "Sentence-case column heads and terms in Dim." },
+      "figure": { "displayName": "Figure", "purpose": "Dates, times, counts, ticks and code; tabular numerals." }
+    },
+    "shadows": [
+      { "name": "orb-halo", "value": "0 0 0 calc(var(--size) * 0.22) color-mix(in srgb, var(--halo-1) 55%, transparent), 0 0 0 calc(var(--size) * 0.5) color-mix(in srgb, var(--halo-2) 30%, transparent)", "purpose": "The sun's two flat hard-edged halos; zero blur." },
+      { "name": "moon-crescent", "value": "inset calc(var(--size) * -0.26) calc(var(--size) * 0.08) 0 0 var(--orb)", "purpose": "Cuts the night orb into a crescent." },
+      { "name": "dial-thumb", "value": "0 0 0 5px color-mix(in srgb, var(--halo-1) 50%, transparent)", "purpose": "Sun thumb of the day dial; 8px at 45% on hover." },
+      { "name": "header-rule", "value": "0 1px 0 var(--line-soft)", "purpose": "Hairline under the scrolled header." }
+    ],
+    "motion": [
+      { "name": "ease-sky", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Sky clock easing: band, star, orb, window and accent changes." },
+      { "name": "sky-dur", "value": "1400ms", "purpose": "Duration of every phase change." },
+      { "name": "band-stagger", "value": "90ms per band", "purpose": "Bands swap colour one after another, top first." },
+      { "name": "window-stagger", "value": "400ms + 110ms per window", "purpose": "Windows light one by one at dusk." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "UI responses: buttons, nav underline, sheets, row hover, at 200 to 420ms." },
+      { "name": "name-rise", "value": "1100ms ease-out, 110ms stagger per word", "purpose": "Hero name rises through a clipped mask on load." },
+      { "name": "route-sky-morph", "value": "620ms cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "View transition keeps the sky between pages; root fades out 220ms and lifts in 420ms." },
+      { "name": "reduced-motion", "value": "1ms, no delays, no view transitions", "purpose": "All motion collapses to an instant swap." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "560px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "760px" },
+      { "name": "nav", "value": "860px" },
+      { "name": "intro", "value": "900px" },
+      { "name": "doc", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sun Button",
+      "kind": "button",
+      "refersTo": "button-sun",
+      "description": "Primary action in the current phase's accent; one per view region.",
+      "html": "<button class=\"ds-btn ds-btn-sun\">Book a 15-min intro</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid transparent; border-radius: 999px; font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 0.9375rem; font-weight: 560; line-height: 1; cursor: pointer; transition: background-color 240ms cubic-bezier(0.16,1,0.3,1), border-color 240ms cubic-bezier(0.16,1,0.3,1), translate 240ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-sun { background: var(--accent, #f6a565); color: var(--accent-ink, #241016); } .ds-btn-sun:hover { background: color-mix(in srgb, var(--accent, #f6a565) 86%, white); } .ds-btn:active { translate: 0 1px; } .ds-btn:focus-visible { outline: 2px solid var(--accent, #f6a565); outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action on the ground: hairline pill.",
+      "html": "<button class=\"ds-btn-line\">Full summary</button>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line, #322c43); border-radius: 999px; background: none; color: var(--text, #f1ebf6); font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 0.9375rem; font-weight: 560; line-height: 1; cursor: pointer; transition: background-color 240ms cubic-bezier(0.16,1,0.3,1), border-color 240ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-line:hover { border-color: var(--text-3, #9389a6); background: var(--ground-2, #1c1828); } .ds-btn-line:active { translate: 0 1px; } .ds-btn-line:focus-visible { outline: 2px solid var(--accent, #f6a565); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ledger Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Toggle filter above the ledger with a mono count; pressed inverts.",
+      "html": "<div class=\"ds-filters\"><button class=\"ds-chip\" aria-pressed=\"true\">All <span class=\"ds-count\">7</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Build log <span class=\"ds-count\">2</span></button></div>",
+      "css": ".ds-filters { display: flex; gap: 0.5rem; } .ds-chip { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0 0.95rem; border: 1px solid var(--line, #322c43); border-radius: 999px; background: none; color: var(--text-2, #bdb4cc); font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 0.9375rem; cursor: pointer; transition: background-color 200ms, color 200ms, border-color 200ms; } .ds-chip:hover { color: var(--text, #f1ebf6); border-color: var(--text-3, #9389a6); } .ds-chip[aria-pressed='true'] { background: var(--text, #f1ebf6); color: var(--ground, #15121e); border-color: var(--text, #f1ebf6); } .ds-chip:focus-visible { outline: 2px solid var(--accent, #f6a565); outline-offset: 3px; } .ds-count { font-family: var(--font-figure, 'JetBrains Mono', monospace); font-size: 0.8125rem; opacity: 0.7; }"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "One dated entry on the almanac grid; hover slides a raised band behind it.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-when\">09 Nov 2026</span><span class=\"ds-main\"><span class=\"ds-title\">How I use AI in my production workflow</span><span class=\"ds-sum\">The loop, the files and the guardrails.</span></span><span class=\"ds-kind\">Build log</span><svg class=\"ds-go\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17L17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-row { position: relative; isolation: isolate; display: grid; grid-template-columns: 8.5rem minmax(0,1fr) 11rem 1.5rem; gap: 1.5rem; align-items: baseline; padding: 1.5rem 0; border-bottom: 1px solid var(--line-soft, #251f33); color: var(--text, #f1ebf6); text-decoration: none; font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); } .ds-row::before { content: ''; position: absolute; inset: 0 -0.75rem; background: var(--ground-2, #1c1828); border-radius: 6px; opacity: 0; transform: scaleY(0.6); transition: opacity 300ms cubic-bezier(0.16,1,0.3,1), transform 420ms cubic-bezier(0.16,1,0.3,1); z-index: -1; } .ds-row:hover::before, .ds-row:focus-visible::before { opacity: 1; transform: none; } .ds-row:focus-visible { outline: 2px solid var(--accent, #f6a565); outline-offset: -2px; } .ds-when { position: relative; padding-left: 1.1rem; font-family: var(--font-figure, 'JetBrains Mono', monospace); font-size: 0.9375rem; color: var(--text-3, #9389a6); font-variant-numeric: tabular-nums; } .ds-when::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--line, #322c43); transition: background-color 300ms, scale 400ms cubic-bezier(0.16,1,0.3,1); } .ds-row:hover .ds-when::before { background: var(--accent, #f6a565); scale: 1.4; } .ds-main { display: grid; gap: 0.35rem; } .ds-title { font-size: 1.35rem; font-weight: 620; letter-spacing: -0.02em; line-height: 1.2; } .ds-sum { color: var(--text-2, #bdb4cc); font-size: 0.9375rem; line-height: 1.55; } .ds-kind { color: var(--text-2, #bdb4cc); font-size: 0.9375rem; } .ds-go { color: var(--text-3, #9389a6); align-self: center; transition: color 200ms, translate 380ms cubic-bezier(0.16,1,0.3,1); } .ds-row:hover .ds-go { color: var(--accent, #f6a565); translate: 3px -3px; }"
+    },
+    {
+      "name": "Almanac Panel with Day Dial",
+      "kind": "input",
+      "refersTo": "almanac-panel",
+      "description": "Hero panel of times and phases with the sun-thumbed range that scrubs the sky.",
+      "html": "<div class=\"ds-almanac\"><dl class=\"ds-alm-table\"><div><dt>Your sky</dt><dd><span class=\"ds-fig\">18:36</span><span class=\"ds-phase\">dusk</span></dd></div><div><dt>Lucknow</dt><dd><span class=\"ds-fig\">11:46</span><span class=\"ds-phase\">daylight</span></dd></div></dl><label class=\"ds-dial\"><span>Scrub the day</span><input type=\"range\" min=\"0\" max=\"24\" value=\"18.6\" style=\"--v:0.775\"></label></div>",
+      "css": ".ds-almanac { display: grid; gap: 1rem; width: min(100%, 27rem); padding: 1rem 1rem 0.75rem; background: color-mix(in srgb, var(--b1, #1b1a36) 72%, black); border-radius: 10px; color: var(--sky-text, #fbf4f6); font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); } .ds-alm-table { margin: 0; } .ds-alm-table > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.75rem; padding: 0.35rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--sky-text, #fbf4f6) 22%, transparent); } .ds-alm-table dt { font-size: 0.9375rem; color: var(--sky-text-2, #f0d9e2); } .ds-alm-table dd { margin: 0; display: flex; gap: 0.75rem; font-size: 0.9375rem; } .ds-fig { font-family: var(--font-figure, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; } .ds-phase { min-width: 5.5rem; text-align: right; color: var(--sky-text-2, #f0d9e2); } .ds-dial { display: grid; gap: 0.35rem; font-size: 0.8125rem; color: var(--sky-text-2, #f0d9e2); } .ds-dial input { -webkit-appearance: none; appearance: none; width: 100%; height: 2rem; margin: 0; background: transparent; cursor: grab; } .ds-dial input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent, #f6a565) calc(var(--v) * 100%), color-mix(in srgb, var(--sky-text, #fbf4f6) 28%, transparent) 0); } .ds-dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.35rem; height: 1.35rem; margin-top: calc(-0.675rem + 1px); border-radius: 50%; background: var(--orb, #ffd18a); box-shadow: 0 0 0 5px color-mix(in srgb, var(--halo-1, #f3a660) 50%, transparent); transition: box-shadow 200ms; } .ds-dial input:hover::-webkit-slider-thumb { box-shadow: 0 0 0 8px color-mix(in srgb, var(--halo-1, #f3a660) 45%, transparent); } .ds-dial input:focus-visible { outline: none; } .ds-dial input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--sky-text, #fbf4f6); outline-offset: 3px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "site-header",
+      "description": "Links with a left-drawn underline for hover and current page, plus glance and booking actions.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Work</a><a href=\"#\">Projects</a><a href=\"#\">Build logs</a><a href=\"#\">About</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 0.25rem; color: var(--text, #f1ebf6); font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); } .ds-nav a { position: relative; display: block; padding: 0.6rem 0.8rem; color: inherit; text-decoration: none; font-size: 0.9375rem; font-weight: 520; opacity: 0.86; transition: opacity 200ms; } .ds-nav a::after { content: ''; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0.35rem; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 380ms cubic-bezier(0.16,1,0.3,1); } .ds-nav a:hover, .ds-nav a[aria-current='page'] { opacity: 1; } .ds-nav a:hover::after, .ds-nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; } .ds-nav a:focus-visible { outline: 2px solid var(--accent, #f6a565); outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Decision Block",
+      "kind": "card",
+      "refersTo": "decision-card",
+      "description": "The signature block of every build log: options considered and the one chosen.",
+      "html": "<div class=\"ds-decision\"><p class=\"ds-dtag\">Decision</p><dl><div><dt>Options</dt><dd>MDX in repo, headless CMS</dd></div><div><dt>Chose</dt><dd class=\"ds-chose\">MDX in repo</dd></div></dl></div>",
+      "css": ".ds-decision { padding: 1.5rem; border: 1px solid var(--line, #322c43); border-radius: 10px; background: var(--ground-2, #1c1828); color: var(--text, #f1ebf6); font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 0.9375rem; line-height: 1.55; } .ds-dtag { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-weight: 620; color: var(--accent, #f6a565); } .ds-dtag::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; } .ds-decision dl { display: grid; gap: 0.75rem; margin: 0; } .ds-decision dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: 0.75rem; } .ds-decision dt { color: var(--text-3, #9389a6); } .ds-decision dd { margin: 0; } .ds-chose { font-weight: 600; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Hairline pill for stack and location terms in the glance table.",
+      "html": "<ul class=\"ds-tags\"><li>TypeScript</li><li>React</li><li>Python</li><li>Go</li></ul>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; } .ds-tags li { padding: 0.2rem 0.6rem; border: 1px solid var(--line, #322c43); border-radius: 999px; font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 0.8125rem; color: var(--text-2, #bdb4cc); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dusk Almanac",
+    "overview": "The site is an almanac kept under one engineer's sky. Above the horizon, the sky is drawn as six flat, hard-edged horizontal bands whose colours are set by the visitor's local hour across five phases (night, dawn, day, golden, dusk). Below the horizon everything is the silhouette ink of a rooftop line: water tanks, a neem tree, a power line, a parapet with a cat on it, owls on the wire at night. The ground the content sits on is that same ink, so the page literally continues the roofline downward.\n\nContent is kept the way an almanac keeps it: dated entries on one strict tabular grid, sentence-case column labels, figures in a monospaced face with tabular numerals, hairline rules between rows. Density is moderate and editorial; long reading happens in a serif, everything structural in a grotesque. The one warm colour on the ground is the accent, and it is borrowed from whatever phase the sky is in, so the whole site shifts temperature with the hour.\n\nMotion is time passing. Sky bands swap colour one after another, top first; the sun travels an arc and sets behind the roofs; windows light at dusk; the owl arrives at night. Reading progress on long pages is the sun crossing a small arc and dropping below the horizon. The sky persists between routes through a view-transition morph. Every one of these respects reduced motion by collapsing to an instant swap.",
+    "keyCharacteristics": [
+      "Flat colour bands with hard edges; no gradients in the sky.",
+      "One ground colour (silhouette ink) under all content, continuous with the rooftop SVG.",
+      "Accent and sky colours are phase variables, never fixed hex in components.",
+      "One tabular grid for all lists of entries: date column, main column, kind column, arrow.",
+      "Three typefaces with fixed jobs: Bricolage Grotesque structures, Literata reads, JetBrains Mono counts.",
+      "Motion grammar is staggered, band-by-band, on a 1400ms sky clock."
+    ],
+    "rules": [
+      { "name": "The Phase Variable Rule", "body": "Components never hard-code an accent or sky colour; they read `--accent`, `--b1`..`--b6`, `--orb`, `--sky-text`. A new surface must look right in all five phases.", "section": "colors" },
+      { "name": "The Flat Band Rule", "body": "The sky is solid bands with hard edges. Halos are hard-edged rings, not blurs. The only gradient permitted is the functional fill of the dial track.", "section": "colors" },
+      { "name": "The One Ember Rule", "body": "The accent is the only warm colour on the ground. It marks action and state; it is never a section background or a decorative fill.", "section": "colors" },
+      { "name": "The Three Jobs Rule", "body": "Grotesque structures, serif reads, mono counts. A date or time is always mono; a paragraph meant to be read is always Literata; a heading is never serif.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Labels and column heads are sentence case in the Dim neutral at normal tracking. No uppercase tracked labels, no eyebrow lines above headings.", "section": "typography" },
+      { "name": "The One Grid Rule", "body": "Anything dated is a row on the ledger grid with hairline dividers. No card grids for projects or logs.", "section": "layout" },
+      { "name": "The Zero Blur Rule", "body": "Every box-shadow in the system has zero blur. Depth comes from layering the scene and from tonal steps.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** read every sky and accent colour from the phase variables so the surface works in night, dawn, day, golden and dusk.",
+      "**Do** put dated content on the ledger grid (8.5rem date, flexible main, 11rem kind, arrow) with `line` top rule and `line-soft` row dividers.",
+      "**Do** set dates, times and counts in JetBrains Mono with tabular numerals.",
+      "**Do** set anything meant to be read in Literata; structure and controls in Bricolage Grotesque.",
+      "**Do** time sky changes on the 1400ms `cubic-bezier(0.65, 0, 0.35, 1)` clock and stagger them band by band; UI responses use `cubic-bezier(0.16, 1, 0.3, 1)` at 200 to 420ms.",
+      "**Do** collapse every motion to an instant change under reduced motion.",
+      "**Do** draw icons as inline SVG."
+    ],
+    "donts": [
+      "**Don't** put gradients or blurred glows in the sky; bands and halos are flat and hard-edged.",
+      "**Don't** use drop shadows to lift surfaces; step from `ground` to `ground-2` instead.",
+      "**Don't** introduce a second warm colour on the ground or use the accent as a section background.",
+      "**Don't** lay projects or logs out as a card grid.",
+      "**Don't** use uppercase tracked labels or eyebrow text above headings.",
+      "**Don't** use text glyphs (arrows, ticks) as icons."
+    ]
+  }
+}

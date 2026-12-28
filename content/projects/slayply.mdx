@@ -1,0 +1,149 @@
+---
+title: slayply
+oneLiner: A Chrome extension that fills in a job application in one click, with answers written from your own facts. You press submit.
+role: Sole engineer
+year: '2026'
+timeline: v1.0 in October 2026, rebuilt as v2.0 in December
+team: Solo
+status: Open source, v2.0.0
+stack:
+  - TypeScript
+  - React
+  - WXT
+  - Zod
+  - Playwright
+liveUrl: https://slayply-site.onrender.com
+codeUrl: https://github.com/devnadeemashraf/slayply
+cover: /screens/slayply/cover.webp
+coverArt: blueprint
+coverNodes:
+  - Page agent
+  - Field plan
+  - Writer
+  - Claim checks
+  - Filled form
+coverStats:
+  - value: '1'
+    label: click to fill a form
+  - value: '0'
+    label: servers
+  - value: '843'
+    label: automated tests
+featured: true
+order: 1
+---
+
+## The stake
+
+Job applications ask for the same details every time, then add two or three questions that decide whether anyone reads the rest. Retyping is slow. AI drafts are quick, but they invent things: a number you never hit, a tool you never used. And it goes out under your name.
+
+The first version of slayply only helped with the writing. You captured the job, generated an answer, copied it and pasted it, for every question. It promised never to touch the page, and that promise left you with most of the work.
+
+So I rebuilt it. In version 2 you click once, it fills in the form, and you read it and press submit. It's [open source](https://github.com/devnadeemashraf/slayply) and runs on your own Claude, OpenAI or Gemini key. It isn't on the Chrome Web Store yet, and it has had little use with real keys.
+
+<Figure
+  src="/figures/slayply-form.webp"
+  alt="A job application with two written answers filled in, and the slayply panel beside it listing the five fields that still need the person"
+  caption="The real extension on a made-up application. The AI's replies are scripted for the demo. The Kafka question stays empty."
+/>
+
+## The rules it has to keep
+
+- It **never presses submit**, and never touches a captcha.
+- A claim your facts don't support **never goes into the form** once the checks have caught it.
+- Your saved answers to personal and legal questions **never reach the AI**.
+
+<Flow
+  caption="What one click does. The highlighted node is where an answer is passed, rewritten or handed to you."
+  nodes={[
+    { title: "Read", note: "fields, labels, job post", highlight: false },
+    { title: "Plan", note: "plain code, no AI", highlight: false },
+    { title: "Write", note: "your key, facts with IDs", highlight: false },
+    { title: "Check", note: "code, then a second AI pass", highlight: true },
+    { title: "Fill", note: "then read back", highlight: false },
+  ]}
+/>
+
+## Filling a form that doesn't want to be filled
+
+Setting a value on a modern form often does nothing. React ignores it. A drop-down turns out to be a text box that forgets what you typed unless you pick a suggestion. Workday only searches after you press Enter.
+
+The usual fix is a list of selectors for each site, and it breaks when a site changes its markup. slayply works from what a person sees: labels, roles and the visible options. The few controls that behave oddly are handled in one place.
+
+Then it **reads every value back**. If the page didn't take it, the field goes on your list. It's never reported as done.
+
+<Decision
+  chose="Working from labels and roles, and reading every value back."
+  considered="A list of selectors per site, which breaks whenever the markup changes."
+  because="A field that silently stayed empty is worse than one you were told to fill in."
+  tradeoff="Fields are filled one after another, because a page can only work one drop-down at a time."
+/>
+
+I filled live forms at Greenhouse, Ashby, Lever, Gem and Workable with made-up details, and never submitted one. No field failed, though Workable's résumé box was skipped. Workday and LinkedIn have only been tested on copies of their forms.
+
+## Catching the claim you never made
+
+Version 1 marked an unsupported sentence in red. That's no use once the answer is already in the form. It has to be right before it goes in.
+
+Every fact in your profile has an ID, and every draft has to list the ones it used. Code then checks what code can: a number that isn't in the cited facts or the job post, a name that appears nowhere, a broken length limit. A second AI call, with its own instructions, looks for claims that go further than the facts.
+
+A draft that fails goes back with the exact problems, twice at most. If the claim still isn't supported, you get the draft and the form doesn't. When a fact is missing, slayply asks you one short question and remembers the answer.
+
+The number check is deliberately strict. A number has to come from a fact the draft **cited**, not just from somewhere in your profile, so a real figure can't be moved to the wrong story.
+
+<Code
+  filename="grounding.ts, shortened"
+  code={`const cited = draft.factIds.map((id) => byId.get(id) ?? "").join("\\n");
+const allowed = numbersIn(cited + "\\n" + jobText + "\\n" + draft.question);
+const invented = [...numbersIn(answer)].filter((n) => !allowed.has(n));
+
+if (invented.length > 0) {
+    problems.push({ kind: "claim", text: "These numbers are not in the facts you cited: " + invented.join(", ") });
+}`}
+/>
+
+<Decision
+  chose="Checks in code, plus a second AI pass."
+  considered="One careful prompt, which has nothing behind it when it's wrong. Code checks alone, which catch a wrong number but not an exaggeration."
+  because="The two catch different mistakes, and the code half gives the same verdict every time."
+  tradeoff="Up to ten questions take two to six AI calls, and you pay for them. The writer and the checker can also share a blind spot."
+/>
+
+## Answers the AI never sees
+
+Forms ask about gender, disability and visa status right next to "why us?". Sending the whole form to a model would be simpler, and wrong.
+
+So plain code sorts every field before any prompt is built. A sensitive question is filled only from an answer you saved, or left for you. Your email, phone and address go into the form and never to the AI.
+
+There's a gap to know about: it recognises these questions by their English wording. On a form in another language, a personal question could be treated as an ordinary one, so read those more closely.
+
+## Deleting the server
+
+Version 1 sent every request through a small relay I hosted. It stored nothing, but you had to take my word for it. It also slept on a free plan, and its two-minute limit cut off slow models. Since you bring your own key, it was protecting nothing.
+
+<Decision
+  chose="Calling the AI provider straight from the browser."
+  considered="Keeping the relay, or offering both. Version 1 offered both, and that doubled the paths to test."
+  because="With no server in the middle, anyone can check the privacy promise in the network tab."
+  tradeoff="Your key sits in the browser's extension storage, and a provider change now needs a new release."
+/>
+
+<Metrics
+  items={[
+    { value: "843", label: "automated tests passing, with AI replies scripted" },
+    { value: "25", label: "of those drive the page agent and the built panel in a real browser" },
+    { value: "14,200 → 11,400", label: "lines of TypeScript in the packages from v1 to v2, without tests, as measured during the rebuild" },
+  ]}
+/>
+
+## How I built it
+
+Spec first, then tests, then code. The specification says what slayply must and must never do, and it wins over every other document. Each change starts with a failing test. Ten decision records say what was chosen, and most say what was turned down.
+
+Coding agents work inside those rules, using engineering skills for design, planning, test-first building and auditing. Some rules are too important to leave as instructions, so a hook blocks commits to `main`, force-pushes, merges and reading secrets. The full loop is in [my build log](/logs/how-i-use-ai-in-my-production-workflow).
+
+## What I'd change
+
+The tests prove the plumbing. They don't prove the writing, because the AI's replies in them are scripted. I've built a graded run for that: four made-up applicants, each with a trap question, scored for invented claims. I haven't recorded a result for version 2 yet, and that's the first gap to close.
+
+If you try it with your own key, an [issue](https://github.com/devnadeemashraf/slayply/issues/new/choose) saying what broke, or that it worked, helps a lot.

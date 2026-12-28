@@ -7,12 +7,27 @@ principles:
     text: Small pull requests, tests at every level, and context left in files, so whoever picks it up next never starts cold.
 stackGroups:
   - name: Languages
-    tools: [TypeScript, JavaScript, Python, SQL, Go]
+    tools: [TypeScript, JavaScript, Python, SQL, Go (familiar), Kotlin (familiar)]
   - name: Frontend
-    tools: [React, Next.js, Redux Toolkit, Tailwind CSS, Storybook, Design systems]
+    tools: [React, Next.js, Redux Toolkit, Redux-Saga, Styled Components, Tailwind CSS, Storybook, Chrome extensions]
   - name: Backend
-    tools: [Node.js, Express, FastAPI, Celery, BullMQ, MedusaJS, REST, WebSockets]
-  - name: Data & cloud
-    tools: [PostgreSQL, Redis, GCP Cloud Run, Docker, GitHub Actions, Linux]
-  - name: Testing & AI
-    tools: [Jest, Vitest, E2E suites, OpenAI API, Claude Code, Cursor]
+    tools: [Node.js, Express, FastAPI, Celery, REST APIs, PostgreSQL, Redis]
+  - name: AI
+    tools: [Claude API, OpenAI API, Gemini API, Grounding, Evaluation loops, PyTorch, Claude Code, Cursor]
+  - name: Cloud & testing
+    tools: [GCP Cloud Run, Docker, GitHub Actions, Jest, Vitest]
+interests:
+  - label: Cats
+    note: "Playing with Rumi, mostly. He's on the roof up top."
+  - label: Food and new places
+    note: "Going out to find a food spot, or somewhere I haven't been yet."
+  - label: Nature and space
+    note: "The outdoors by day, and whatever's above it by night."
+  - label: Collecting sticks
+    note: "A recent one. A good stick is hard to leave behind."
+  - label: Building on a whim
+    note: "An idea turns up, and I build it with AI to see if it holds."
+  - label: Cooking
+    note: "The other way I make things from scratch."
+  - label: Games
+    note: "Now and then, when nothing else is calling."

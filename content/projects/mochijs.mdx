@@ -1,0 +1,141 @@
+---
+title: MochiJS
+oneLiner: An open-source 2D web game engine you write in JSX, built to find out how React works by pointing it at a game loop.
+role: Sole engineer
+year: '2026'
+timeline: Public since December 2026
+team: Solo
+status: Early development, v0.1.2
+stack:
+  - TypeScript
+  - WebGL2
+  - Vite
+  - Vitest
+  - Electron
+liveUrl: https://devnadeemashraf.github.io/mochijs/
+codeUrl: https://github.com/devnadeemashraf/mochijs
+cover: /screens/mochijs/cover.webp
+coverArt: blueprint
+coverNodes:
+  - JSX scene
+  - Reconciler
+  - Signals
+  - Game loop
+  - WebGL2 canvas
+coverStats:
+  - value: '46'
+    label: unit tests
+  - value: '3'
+    label: starter games
+  - value: '3'
+    label: ways to draw a frame
+featured: true
+order: 5
+---
+
+## The stake
+
+MochiJS started as a weekend rabbit hole. I wanted to understand how React works: how it compares two trees, when it commits, where a hook keeps its value. So I built my own versions of those parts and pointed them at a canvas instead of the DOM.
+
+A game is an unkind place to test that idea. A web page changes when somebody clicks. A game changes on every frame, and at 60 frames a second each one has under 17 milliseconds. If every step a character takes rebuilds the tree, the idea falls apart.
+
+Once `<Entity>` worked like `<div>`, it was good enough to build small games with. It's still early, v0.1.2, and the API will change. The [code is public](https://github.com/devnadeemashraf/mochijs), and there's a [showcase page](https://devnadeemashraf.github.io/mochijs/).
+
+<Figure
+  src="/figures/mochijs-courtyard.png"
+  alt="A small grid of dark tiles lit by yellow, pink and blue lights, with a round pink character in the middle and a status bar above"
+  caption="The grid starter game, running. The tiles, lights and character are JSX. The bar on top is ordinary HTML."
+/>
+
+## The rules it has to keep
+
+- If you know React, **the API holds no surprises**: components, props, hooks, context.
+- Moving something **never re-renders the scene**.
+- The engine **runs without a browser**, so a game can be tested one frame at a time.
+
+<Flow
+  caption="The path of one frame. The highlighted node is what keeps movement away from the tree."
+  nodes={[
+    { title: "Clock", note: "one tick", highlight: false },
+    { title: "useFrame", note: "your game code", highlight: false },
+    { title: "Signals", note: "positions, camera, lights", highlight: true },
+    { title: "Scene graph", note: "rebuilt only when it changes", highlight: false },
+    { title: "Renderer", note: "WebGL2, Canvas or none", highlight: false },
+  ]}
+/>
+
+## Two kinds of change
+
+React has one answer to change: set state, render again, compare. That's right for opening a menu. It's a lot of work for moving a character three pixels.
+
+So MochiJS splits change in two. **Structure** is what exists: scenes, characters, menus. It uses `useState` and goes through the reconciler. **Motion** is where things are: positions, the camera, a light's glow. It uses a signal, which is a small box holding a value. The renderer reads the box when it draws, and the tree never hears about it.
+
+<Code
+  filename="Player.tsx"
+  code={`const x = useSignal(0);
+const input = useInput();
+
+useFrame((dt) => {
+    x.value += input.getAxis('KeyA', 'KeyD') * 160 * dt;
+});
+
+return (
+    <Entity id="mochi" x={x}>
+      <Sprite src="/mochi.svg" width={64} height={64} />
+    </Entity>
+);`}
+/>
+
+To check it, I took the grid starter game, held an arrow key and stepped it through 600 frames. The character walked across the board, and the reconciler committed **zero times**. A unit test holds the same line for a single moving character.
+
+<Decision
+  chose="My own small reconciler, with signals for anything that moves."
+  considered="Using React's own reconciler package, or wrapping an existing canvas library."
+  because="Understanding the reconciler was the point. Owning it also lets the engine tell structure and motion apart."
+  tradeoff="React component libraries can't be mounted inside a scene."
+/>
+
+## Catching the easy mistake
+
+The split only works if you use the right one, and React habits push you to the wrong one. Calling a `useState` setter inside the frame loop looks fine, and it re-renders on every frame.
+
+You get told twice. A lint rule flags it in the editor. If it still runs, the engine reports an error with the component's name and tells you to use `useSignal`. It doesn't stop the game, it just makes the cause hard to miss.
+
+## Testing a game without a screen
+
+Games are awkward to test because they depend on time, a keyboard and a graphics card. In MochiJS each of those sits behind an interface, with a real version and a stand-in.
+
+A test uses a clock it can step by hand, a pretend keyboard, and a renderer that only writes down what it was asked to draw. "Hold right for one second, then check the character is at 110" becomes an ordinary unit test. The debug panel's "step one frame" button goes through the same `step` call.
+
+<Decision
+  chose="Interfaces for the clock, input, sound, overlay and renderer."
+  considered="Calling the browser directly, with checks for when there isn't one."
+  because="Tests then run the real engine and the real reconciler, and only the edges are swapped."
+  tradeoff="A test proves the right shapes were asked for. It can't tell you the picture looks right."
+/>
+
+## Assets with names, not paths
+
+A mistyped file path is a bug you find by playing. MochiJS watches your assets folder and writes a TypeScript file from it, so a sprite becomes `Sprites.Mochi` and a wrong name fails the type check.
+
+Scenes and settings are plain text files too. There's no binary project file, so a change to a level shows up in a normal Git diff.
+
+<Metrics
+  items={[
+    { value: "0", label: "commits while a character walked for 600 stepped frames in the grid starter game" },
+    { value: "46", label: "unit tests, passing in CI on Windows and Linux for v0.1.2" },
+    { value: "3", label: "starter games that CI creates, lints, type-checks and builds from scratch" },
+  ]}
+/>
+
+## How I built it
+
+The architecture came first, as written decisions: why the reconciler is custom, why the clock and the renderer sit behind interfaces, and why a project is plain text. Work then follows a ten-step loop, and the fourth step is a failing test at the public edge of the module. The [workflow is in the repo](https://github.com/devnadeemashraf/mochijs/blob/main/docs/ai-workflow.md).
+
+AI agents help inside that loop, and the rules don't rely on them being read. The rule against `useState` in the frame loop is written down, but the lint rule and the runtime check are what enforce it, for an agent the same way as for you.
+
+## What I'd change
+
+It draws every sprite with its own call to the graphics card. The small grid above takes 70 calls. That's fine for a courtyard and wrong for a big map, so batching is high on the roadmap. I also haven't measured frame rates on real devices, so there's no speed claim here.
+
+The clock needs work too. Each step is as long as the last frame took, which means physics could behave differently on a slow machine. A fixed step, with collision built on top, comes before anyone should build something serious with it.
