@@ -4,6 +4,9 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   allowedDevOrigins: ["192.168.1.4"],
+  // Keystatic reads content/ from disk, which Next.js cannot see. Without this, the deployed server
+  // has no content: missing pages return 500 instead of 404, and the daily refresh fails.
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   async redirects() {
     return [
       {
